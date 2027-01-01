@@ -9,7 +9,7 @@
 ## Before you install
 
 - You need a Tizen TV that allows Cobalt launches and your own HTTP CONNECT proxy on the same trusted LAN. No router changes required.
-- An owner tested playback and seeking via iPhone on a Samsung M70H with Tizen 10 using TV Link Beta 1.0.2. Other firmware may block the launch.
+- An owner tested playback and seeking via both iPhone and Windows on a Samsung M70H with Tizen 10 using TV Link Beta 1.0.2. Other firmware may block the launch.
 - Addresses stay in local storage on your TV. The widget ships without any configured endpoints, credentials or subscription.
 - **Press Up on the home screen** to switch between English and Russian. Choose a device with Left or Right, press Down to edit, then OK to save and OK again to launch.
 
