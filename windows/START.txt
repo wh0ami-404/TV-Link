@@ -8,7 +8,9 @@ TV Link Beta 1.0.2   /   Samsung Tizen + Windows x64
 3. Для iPhone включите доступ по локальной сети в приложении прокси.
    Введите на ТВ IP телефона и его порт HTTP CONNECT. Windows не нужна.
 4. Для ПК запустите локальный HTTP-прокси и TVLinkTray.exe.
-   Укажите адрес включённого Samsung и порт прокси на ПК.
+   IP телевизора обязателен. На Samsung откройте «Все настройки» →
+   «Подключения» или «Общие» → «Сеть» → «Состояние сети» →
+   «Настройки IP». Введите IP телевизора и порт прокси в программе ПК.
    Введите на телевизоре адрес и порт из зелёного блока окна.
    Настройки открываются по значку треугольника рядом с часами.
 
@@ -19,7 +21,9 @@ ENGLISH
 3. For iPhone, enable LAN access in your proxy app. Enter the phone's
    local IP and HTTP CONNECT port on the TV. No Windows app is needed.
 4. For PC, start your local HTTP proxy and run TVLinkTray.exe.
-   Enter the TV address and local proxy port. Copy the highlighted
+   Find the required TV IP under All Settings > Connection or General >
+   Network > Network Status > IP Settings. Enter that IP and the local
+   proxy port on your PC. Copy the highlighted
    computer address and port to the TV. Use the tray icon for settings.
 
 Unsigned beta. No VPN service included. Use a trusted home network.

@@ -1,6 +1,6 @@
 # TV Link for Samsung Tizen
 
-[Инструкция на русском](README_RU.md) · **[Download TVLink.wgt](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.2-beta.1/TVLink.wgt)** · **[Download Windows x64 ZIP](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.2-beta.1/TV-Link-Windows-x64.zip)** · [Report compatibility](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml) · [Architecture](docs/architecture.md)
+[Инструкция на русском](README_RU.md) · **[Download TVLink.wgt](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.2-beta.2/TVLink.wgt)** · **[Download Windows x64 ZIP](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.2-beta.2/TV-Link-Windows-x64.zip)** · [Report compatibility](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml) · [Architecture](docs/architecture.md)
 
 **Open YouTube on a Samsung TV through your iPhone or Windows PC.** Pick the connection with your remote. The TV plays the video. With the phone option, you can turn the PC off after setup.
 
@@ -19,7 +19,7 @@ For phone playback, download **TVLink.wgt** only. The **Windows x64 ZIP** includ
 
 ## Install
 
-1. [Download the unsigned widget](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.2-beta.1/TVLink.wgt) or run `python build.py` from the repository root with Python 3.9+ to build `dist/TVLink.wgt`.
+1. [Download the unsigned widget](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.2-beta.2/TVLink.wgt) or run `python build.py` from the repository root with Python 3.9+ to build `dist/TVLink.wgt`.
 2. On your TV, follow [Samsung’s developer mode instructions](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html). Enter the development PC’s LAN address and restart the TV.
 3. Sign the widget for your own device with a Samsung certificate and install it. The original setup used [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) and its local file install option with Samsung partner signing. Review permissions before authorizing a third-party tool. Keep your certificate, keys and account details private.
 4. Open **TV Link Beta** under Apps. Leave the stock YouTube tile installed. Opening it directly does not apply the TV Link selection.
@@ -28,7 +28,7 @@ For phone playback, download **TVLink.wgt** only. The **Windows x64 ZIP** includ
 
 **Phone only.** Connect the phone and TV to the same trusted LAN. Enable [LAN connections in Happ](https://www.happ.su/main/ru/faq/local-network-connections) or use another HTTP CONNECT proxy. Reconnect after changing the setting. Enter the phone’s local IP and the port that actually accepts HTTP CONNECT. One tested setup accepted HTTP on 10808. A SOCKS-only port will not work. The phone needs to stay connected while watching. Check background operation by locking it and starting a different video.
 
-**Windows x64 (.NET Framework 4.8).** Extract the whole portable ZIP to a writable folder and run **TVLinkTray.exe**. Node.js is bundled. For source builds install Node.js 22+ and run `windows\build.cmd`. Choose the PC's LAN IP and enter the TV's current IP. Start your own HTTP CONNECT proxy on PC loopback and enter its port (default 10809). Save and select Computer on the TV. Enter the PC address and TV Link port shown in the dialog. Reopen setup from the tray triangle. For automatic start, add a shortcut with `--auto` to `shell:startup`.
+**Windows x64 (.NET Framework 4.8).** Extract the whole portable ZIP to a writable folder and run **TVLinkTray.exe**. Node.js is bundled. For source builds install Node.js 22+ and run `windows\build.cmd`. Choose the PC's LAN IP and enter the TV's current IP (required). On Samsung, open All Settings → Connection or General → Network → Network Status → IP Settings. Copy IP Address without a port. Leave the TV settings unchanged. Start your own HTTP CONNECT proxy on PC loopback and enter its port (default 10809). Save and select Computer on the TV. Enter the PC address and TV Link port shown in the dialog. Reopen setup from the tray triangle. For automatic start, add a shortcut with `--auto` to `shell:startup`.
 
 Pairing stores a hash of the TV identifier locally and checks Samsung's API on port 8001 when the TV connects. Both IPs must share the first three octets. Uncheck the option for fixed-IP mode if unsupported. Never share your config.json.
 

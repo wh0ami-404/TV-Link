@@ -40,27 +40,31 @@ partial class Tray {
    f.Font=new Font("Segoe UI",10);f.Text="TV Link Beta";f.ForeColor=navy;
    f.BackColor=Color.FromArgb(246,248,251);f.Icon=Draw(Color.Turquoise);
    f.FormBorderStyle=FormBorderStyle.FixedDialog;f.MaximizeBox=false;f.MinimizeBox=false;
-   f.StartPosition=FormStartPosition.CenterScreen;f.ClientSize=new Size(540,570);
+   f.StartPosition=FormStartPosition.CenterScreen;f.ClientSize=new Size(540,614);
    f.AutoScaleDimensions=new SizeF(96,96);f.AutoScaleMode=AutoScaleMode.Dpi;
    var header=new Panel{Bounds=new Rectangle(0,0,540,100),BackColor=navy};
    header.Controls.Add(new Label{Text="▶   TV LINK     /     WINDOWS",Bounds=new Rectangle(28,15,470,22),ForeColor=Color.Turquoise,Font=new Font("Segoe UI",9,FontStyle.Bold)});
    header.Controls.Add(new Label{Text=L("Подключение Samsung","Connect your Samsung TV"),Bounds=new Rectangle(25,41,500,49),ForeColor=Color.White,Font=new Font("Segoe UI",19,FontStyle.Bold)});
-   var hint=new Label{Text=L("Включите ТВ. Его IP указан в настройках сети Samsung.","Turn on the TV. Find its IP in Samsung network settings."),Left=27,Top=119,Width=490,Height=29,ForeColor=muted};
+   var hint=new Label{Text=L("Для просмотра через iPhone это окно можно закрыть.","Watching via iPhone? You can close this window."),Left=27,Top=119,Width=490,Height=29,ForeColor=muted};
    var pc=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
    pc.Items.AddRange(addresses);
    if(addresses.Length>0)pc.SelectedIndex=Math.Max(0,Array.IndexOf(addresses,old==null?"":old.pc));
-   var target=new TextBox{Text=old==null?"":old.tv};
+   var target=new TextBox{Text=old==null?"":old.tv,AccessibleName=L("IP телевизора, обязательное поле","TV IP, required")};
+   var guide=new Label{Left=28,Top=231,Width=490,Height=46,ForeColor=muted,
+    Text=L("На ТВ откройте «Все настройки» → «Подключения» или «Общие»\n→ «Сеть» → «Состояние сети» → «Настройки IP» → «IP-адрес».",
+           "On the TV, open All Settings → Connection or General\n→ Network → Network Status → IP Settings → IP Address.")};
+   target.AccessibleDescription=guide.Text;
    var local=new NumericUpDown{Minimum=1,Maximum=65535,Value=old!=null&&old.port>0&&old.port<=65535?old.port:48763};
    var proxy=new NumericUpDown{Minimum=1,Maximum=65535,Value=old!=null&&old.upstream>0&&old.upstream<=65535?old.upstream:10809};
-   string[] labels=ru?new[]{"IP компьютера","IP телевизора","Порт TV Link","Порт HTTP-прокси на ПК"}:new[]{"Computer IP","TV IP","TV Link port","Local HTTP proxy port"};
+   string[] labels=ru?new[]{"IP компьютера","IP телевизора (обязательно)","Порт TV Link","Порт HTTP-прокси на ПК"}:new[]{"Computer IP","TV IP (required)","TV Link port","Local HTTP proxy port"};
    Control[] fields={pc,target,local,proxy};
    for(int i=0;i<4;i++){
-    f.Controls.Add(new Label{Text=labels[i],Left=28,Top=162+41*i,Width=215,Height=27});
-    fields[i].SetBounds(264,158+41*i,246,30);f.Controls.Add(fields[i]);
+    f.Controls.Add(new Label{Text=labels[i],Left=28,Top=162+41*i+(i>=2?49:0),Width=234,Height=27});
+    fields[i].SetBounds(264,158+41*i+(i>=2?49:0),246,30);f.Controls.Add(fields[i]);
    }
-   var auto=new CheckBox{Left=28,Top=324,Width=490,Height=27,Text=L("Узнавать Samsung при смене IP телевизора","Recognize this Samsung when its IP changes"),Checked=old==null||String.IsNullOrEmpty(old.tv)||old.fingerprint!=null};
-   var status=new Label{Left=28,Top=364,Width=488,Height=26};
-   var card=new Panel{Bounds=new Rectangle(28,398,482,86),BackColor=Color.FromArgb(221,242,239)};
+   var auto=new CheckBox{Left=28,Top=371,Width=490,Height=27,Text=L("Узнавать Samsung при смене IP телевизора","Recognize this Samsung when its IP changes"),Checked=old==null||String.IsNullOrEmpty(old.tv)||old.fingerprint!=null};
+   var status=new Label{Left=28,Top=408,Width=488,Height=26};
+   var card=new Panel{Bounds=new Rectangle(28,442,482,86),BackColor=Color.FromArgb(221,242,239)};
    var summary=new Label{Left=14,Top=10,Width=456,Height=23,ForeColor=teal};
    var endpoint=new Label{Left=12,Top=35,Width=458,Height=44,ForeColor=navy,Font=new Font("Consolas",16,FontStyle.Bold)};
    card.Controls.AddRange(new Control[]{summary,endpoint});
@@ -74,15 +78,22 @@ partial class Tray {
    var poll=new System.Windows.Forms.Timer{Interval=3000};
    poll.Tick+=refresh;poll.Start();f.FormClosed+=(s,e)=>poll.Dispose();
    pc.SelectedIndexChanged+=refresh;local.ValueChanged+=refresh;proxy.ValueChanged+=refresh;refresh(null,null);
-   var ok=new Button{Text=L("Сохранить","Save"),Left=342,Top=506,Width=168,Height=42,BackColor=teal,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
-   var cancel=new Button{Text=L("Отмена","Cancel"),Left=207,Top=506,Width=120,Height=42,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.Cancel};
+   var ok=new Button{Text=L("Сохранить","Save"),Left=342,Top=550,Width=168,Height=42,BackColor=teal,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+   var cancel=new Button{Text=L("Отмена","Cancel"),Left=207,Top=550,Width=120,Height=42,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.Cancel};
    cancel.FlatAppearance.BorderSize=0;ok.FlatAppearance.BorderSize=0;
-   f.Controls.AddRange(new Control[]{header,hint,auto,status,card,ok,cancel});
+   f.Controls.AddRange(new Control[]{header,hint,guide,auto,status,card,ok,cancel});
    f.AcceptButton=ok;f.CancelButton=cancel;f.Shown+=(s,e)=>target.Focus();
    ok.Click+=(s,e)=>{
     try{
      var a=pc.Text;var b=target.Text.Trim();
-     if(!Private(a)||!Private(b)||a==b)throw new Exception(L("Укажите разные локальные IPv4 компьютера и ТВ.","Enter different private IPv4 addresses for the PC and TV."));
+     if(!Private(a))throw new Exception(L("Выберите IP компьютера в домашней сети.","Choose your computer's local IP address."));
+     if(!Private(b)||a==b){
+      string message=b.Length==0?L("Введите IP телевизора для режима «Компьютер».","Enter the TV IP to use Computer mode."):
+       a==b?L("Здесь нужен адрес телевизора. Вы ввели адрес компьютера.","Enter the TV address here. This is the computer address."):
+       L("Проверьте IP телевизора. Введите четыре числа через точку без порта.","Enter the TV's private IPv4 address with four numbers and no port.");
+      MessageBox.Show(f,message+"\n\n"+guide.Text,"TV Link",MessageBoxButtons.OK,MessageBoxIcon.Information);
+      target.Focus();target.SelectAll();return;
+     }
      if(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==local.Value&&(x.Address.ToString()==a||x.Address.ToString()=="0.0.0.0")) && !(old!=null && old.pc==a && old.port==local.Value && IsOwnRelay()))
       throw new Exception(L("Порт TV Link занят. Выберите другой, например 48764.","TV Link port is in use. Try a different port, such as 48764."));
      f.UseWaitCursor=true;
