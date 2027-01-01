@@ -98,3 +98,10 @@ test("Paired TV changes IP, rejects stale address and fails closed", async () =>
   current = first;
   assert(await verify(first));
 });
+
+test("Optional second TV port must be distinct and valid", () => {
+  const base = { pc: "10.0.0.2", tv: "10.0.0.3", port: 48763, upstream: 10809 };
+  assert.equal(config({ ...base, secondaryPort: 48764 }).secondaryPort, 48764);
+  for (const secondaryPort of [0, -1, 65536, 1.5, "12", base.port])
+    assert.throws(() => config({ ...base, secondaryPort }));
+});

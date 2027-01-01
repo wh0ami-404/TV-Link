@@ -26,6 +26,12 @@ function config(input) {
       throw Error("Invalid TV fingerprint");
     result.fingerprint = input.fingerprint;
   }
+  if ("secondaryPort" in input) {
+    const p = input.secondaryPort;
+    if (!Number.isInteger(p) || p < 1 || p > 65535 || p === port)
+      throw Error("Invalid secondary port");
+    result.secondaryPort = p;
+  }
   return result;
 }
 const domains = [
@@ -198,4 +204,9 @@ if (require.main === module) {
     JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")),
   );
   createRelay(cfg).listen(cfg.port, cfg.pc, () => console.log("TV Link ready"));
+  if (cfg.secondaryPort) {
+    createRelay(cfg)
+      .on("error", (e) => console.error("Secondary port unavailable:", e.code))
+      .listen(cfg.secondaryPort, cfg.pc);
+  }
 }

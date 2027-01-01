@@ -15,11 +15,12 @@ partial class Tray:ApplicationContext {
   public string pc {get;set;}
   public string tv {get;set;}
   public int port {get;set;}
+  public int secondaryPort {get;set;}
   public int upstream {get;set;}
  }
  static bool paired;
  static string ip,tv,node;
- static int port,upstream;
+ static int port,upstream,secondaryPort;
  static bool Private(string s){
   System.Net.IPAddress address;
   if(!System.Net.IPAddress.TryParse(s,out address)||s!=address.ToString())return false;
@@ -31,8 +32,8 @@ partial class Tray:ApplicationContext {
   var c=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Config>(json);
   paired=c.fingerprint!=null;
   if(paired&&!System.Text.RegularExpressions.Regex.IsMatch(c.fingerprint,"^[0-9a-f]{64}$"))throw new Exception("Invalid TV ID");
-  ip=c.pc;tv=c.tv;port=c.port;upstream=c.upstream;
-  if(!Private(ip)||!Private(tv)||ip==tv||port<1||port>65535||upstream<1||upstream>65535)
+  secondaryPort=c.secondaryPort;ip=c.pc;tv=c.tv;port=c.port;upstream=c.upstream;
+  if(!Private(ip)||!Private(tv)||ip==tv||port<1||port>65535||upstream<1||upstream>65535||secondaryPort<0||secondaryPort>65535||secondaryPort==port)
    throw new Exception("Check pc, tv, port and upstream in config.json.");
   node=Runtime();
   if(node==null)throw new Exception(L("Не найден Node.js. Распакуйте весь архив.","Node.js missing. Extract the entire ZIP."));
@@ -98,7 +99,7 @@ partial class Tray:ApplicationContext {
     retry=DateTime.Now.AddSeconds(12);
     child=Process.Start(new ProcessStartInfo(node,"\""+script+"\""){WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true});
    }
-   bool connected=child!=null&&listening&&net.GetActiveTcpConnections().Any(x=>x.LocalEndPoint.Port==port&&x.LocalEndPoint.Address.ToString()==ip&&(paired||x.RemoteEndPoint.Address.ToString()==tv)&&x.State==TcpState.Established);
+   bool connected=child!=null&&listening&&net.GetActiveTcpConnections().Any(x=>(x.LocalEndPoint.Port==port||x.LocalEndPoint.Port==secondaryPort)&&x.LocalEndPoint.Address.ToString()==ip&&(paired||x.RemoteEndPoint.Address.ToString()==tv)&&x.State==TcpState.Established);
    state.Text=!enabled?L("TV Link выключен","TV Link disabled"):!home?L("Проверь IP компьютера","Check PC address"):listening?(child==null?L("Порт занят","Port in use"):L("TV Link запущен","TV Link running")):available?L("Запуск TV Link…","Starting TV Link…"):L("Ожидание прокси","Waiting for proxy");
    vpn.Text=available?L("Прокси · порт доступен","Proxy · port open"):L("Прокси · нет подключения","Proxy · unavailable");
    screen.Text=connected?L("Samsung · есть соединение","Samsung · connected"):L("Samsung · нет сеанса через ПК","Samsung · no PC session");
@@ -107,25 +108,25 @@ partial class Tray:ApplicationContext {
    icon.Text="TV Link · "+state.Text;
   }catch(Exception e){state.Text=L("Ошибка запуска","Startup failed");icon.Icon=wait;icon.Text=e.Message.Substring(0,Math.Min(60,e.Message.Length));}
  }
- void Show(){Tick();menu.Show(Cursor.Position);}
+ void Configure(){
+  timer.Stop();
+  try{if(Setup()){Stop();LoadSettings();retry=DateTime.MinValue;Tick();}}
+  catch(Exception ex){Alert(ex.Message);}finally{timer.Start();}
+ }
  Tray(EventWaitHandle signal,bool auto){
   wake=signal;Find();
   menu.Font=new Font("Segoe UI",10);menu.ShowImageMargin=false;
   state.Font=new Font(menu.Font,FontStyle.Bold);
   menu.Items.AddRange(new ToolStripItem[]{state,vpn,screen,new ToolStripSeparator(),toggle});
   toggle.Click+=(s,e)=>{try{if(enabled)Stop();enabled=!enabled;retry=DateTime.MinValue;Tick();}catch(Exception ex){Alert(ex.Message);}};
-  menu.Items.Add(L("Настроить подключение","Connection settings"),null,(s,e)=>{
-   timer.Stop();
-   try{if(Setup()){Stop();LoadSettings();retry=DateTime.MinValue;Tick();}}
-   catch(Exception ex){Alert(ex.Message);}finally{timer.Start();}
-  });
+  menu.Items.Add(L("Настроить подключение","Connection settings"),null,(s,e)=>Configure());
   menu.Items.Add(L("Папка автозагрузки","Open startup folder"),null,(s,e)=>Process.Start("explorer.exe","shell:startup"));
   menu.Items.Add(new ToolStripSeparator());
   menu.Items.Add(L("Остановить и выйти","Stop and quit"),null,(s,e)=>{try{Stop();icon.Visible=false;ExitThread();}catch(Exception ex){Alert(ex.Message);}});
   menu.Opening+=(s,e)=>Tick();
-  icon.Icon=wait;icon.ContextMenuStrip=menu;icon.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Show();};icon.Visible=true;
-  timer.Interval=2500;timer.Tick+=(s,e)=>{if(wake.WaitOne(0))Show();else Tick();};timer.Start();Tick();
-  if(!auto)Alert(L("Нажми на значок с треугольником, чтобы открыть меню.","Click the triangle in the tray to open the menu."));
+  icon.Icon=wait;icon.ContextMenuStrip=menu;icon.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Configure();};icon.Visible=true;
+  timer.Interval=400;int frame=0;timer.Tick+=(s,e)=>{if(wake.WaitOne(0))Configure();else if(++frame%6==0)Tick();};timer.Start();Tick();
+  if(!auto)wake.Set();
  }
  [STAThread]static void Main(string[] args){
   Application.EnableVisualStyles();
@@ -133,7 +134,7 @@ partial class Tray:ApplicationContext {
   bool fresh;using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\TVLinkBetaOpenMenu",out fresh)){
    if(!fresh){if(!args.Contains("--auto"))signal.Set();return;}
    try{
-    try{LoadSettings();}catch{if(!Setup())return;LoadSettings();}
+    try{LoadSettings();}catch{if(!Setup())return;LoadSettings();args=new[]{"--auto"};}
    }catch(Exception ex){MessageBox.Show(ex.Message,"TV Link");return;}
    Application.Run(new Tray(signal,args.Contains("--auto")));
   }
