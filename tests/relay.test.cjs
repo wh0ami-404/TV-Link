@@ -1,4 +1,4 @@
-﻿const { test } = require("node:test"),
+const { test } = require("node:test"),
   assert = require("node:assert/strict");
 const net = require("node:net"),
   http = require("node:http");
@@ -60,4 +60,41 @@ test("Loopback relay rejects other clients, forwards approved CONNECT to stub", 
     await send(relay, connect("www.youtube.com:443")),
     /200 OK[\s\S]*www.youtube.com:443/,
   );
+});
+test("Paired TV changes IP, rejects stale address and fails closed", async () => {
+  const { verifier } = require("../windows/tv-link.cjs");
+  const pc = "10.0.0.2",
+    first = "10.0.0.3",
+    next = "10.0.0.4";
+  let current = first,
+    calls = 0,
+    time = 0;
+  const fingerprint = "a".repeat(64);
+  const base = { pc, tv: first, port: 48763, upstream: 10809 };
+  assert.throws(() => config({ ...base, fingerprint: "" }));
+  const verify = verifier(
+    config({ ...base, fingerprint }),
+    async (ip) => {
+      calls++;
+      if (!current) throw Error("offline");
+      return { hash: ip === current ? fingerprint : "unknown" };
+    },
+    () => time,
+  );
+  for (const ip of [pc, "10.0.1.3", "127.0.0.1", "10.0.0.255"])
+    assert(!(await verify(ip)));
+  assert.equal(calls, 0);
+  assert.deepEqual(await Promise.all([verify(first), verify(first)]), [
+    true,
+    true,
+  ]);
+  assert.equal(calls, 1);
+  current = next;
+  assert(await verify(next));
+  assert(!(await verify(first)));
+  current = null;
+  time += 31000;
+  assert(!(await verify(next)));
+  current = first;
+  assert(await verify(first));
 });

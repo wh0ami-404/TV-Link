@@ -1,4 +1,4 @@
-﻿# How TV Link works
+# How TV Link works
 
 The remote chooses one of two endpoints saved in Tizen local storage. Both paths use the same YouTube TV URL. They differ in who accepts the CONNECT request.
 
@@ -15,10 +15,19 @@ The firmware-specific target is `com.samsung.tv.cobalt-app-test`. Another firmwa
 
 ## Windows
 
-The optional tray supervises a Node process. It waits for the configured local listener, checks that the PC has its configured address and monitors active TCP connections. A listener does not prove that the provider is connected. The relay binds to the specified LAN address, accepts one source IPv4, filters CONNECT destinations to selected Google domains on 443 and passes bytes to a loopback HTTP proxy. It does not terminate TLS. Requests to domains outside the list can fail as services evolve.
+The optional tray supervises a Node process. It waits for the configured local listener, checks that the PC has its configured address and monitors active TCP connections. A listener does not prove that the provider is connected. The relay binds to the specified LAN address, accepts either one source IPv4 or a paired TV (first three IPv4 octets must match, Samsung API on port 8001, SHA-256 hash of device ID in local config, positive cache of 30 seconds, no protection against impersonation), filters CONNECT destinations to selected Google domains on 443 and passes bytes to a loopback HTTP proxy. It does not terminate TLS. Requests to domains outside the list can fail as services evolve.
 
 Only the Windows relay applies those filters. The phone proxy has its own access policy. Other LAN users may be able to use it. Keep the network private, protect device access and disable sharing when unnecessary.
 
 ## Packaging and provenance
 
 The widget is built from local HTML, JavaScript, an original play icon and a Tizen manifest. The Cobalt launch approach was informed by [TizenTubeX](https://github.com/REFFIXX/TizenTubeX). No upstream widget, injection script, modified certificate or background service from that project is packaged. [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a separate installation tool. This repository does not include player binaries.
+
+## Windows distribution
+
+Run `python build.py`, then `windows\build.cmd` from the repository root.
+With the official Node.js v24.21.0 win-x64 binary on PATH, save the matching
+[Node.js LICENSE](https://raw.githubusercontent.com/nodejs/node/v24.21.0/LICENSE)
+unchanged as `dist/Node-LICENSE.txt`. Run `python package_windows.py`.
+This checks the runtime, license and widget contents and creates a ZIP from
+an explicit list. Never distribute a folder after configuring it for a TV.

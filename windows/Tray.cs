@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -8,14 +8,16 @@ using System.Threading;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
-class Tray:ApplicationContext {
+partial class Tray:ApplicationContext {
 
  class Config {
+  public string fingerprint {get;set;}
   public string pc {get;set;}
   public string tv {get;set;}
   public int port {get;set;}
   public int upstream {get;set;}
  }
+ static bool paired;
  static string ip,tv,node;
  static int port,upstream;
  static bool Private(string s){
@@ -27,12 +29,20 @@ class Tray:ApplicationContext {
  static void LoadSettings(){
   var json=File.ReadAllText(Path.Combine(root,"config.json"));
   var c=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Config>(json);
+  paired=c.fingerprint!=null;
+  if(paired&&!System.Text.RegularExpressions.Regex.IsMatch(c.fingerprint,"^[0-9a-f]{64}$"))throw new Exception("Invalid TV ID");
   ip=c.pc;tv=c.tv;port=c.port;upstream=c.upstream;
   if(!Private(ip)||!Private(tv)||ip==tv||port<1||port>65535||upstream<1||upstream>65535)
    throw new Exception("Check pc, tv, port and upstream in config.json.");
-  node=Environment.GetEnvironmentVariable("PATH").Split(';').Where(Path.IsPathRooted)
+  node=Runtime();
+  if(node==null)throw new Exception(L("Не найден Node.js. Распакуйте весь архив.","Node.js missing. Extract the entire ZIP."));
+ }
+ static string Runtime(){
+  string bundled=Path.Combine(root,"node.exe");
+  if(File.Exists(bundled))return bundled;
+  return Environment.GetEnvironmentVariable("PATH").Split(';').Where(Path.IsPathRooted)
     .Select(d=>Path.Combine(d,"node.exe")).FirstOrDefault(File.Exists);
-  if(node==null)throw new Exception("Node.js is missing from PATH.");
+
  }
  static readonly string root=AppDomain.CurrentDomain.BaseDirectory,script=Path.Combine(root,"tv-link.cjs");
  readonly NotifyIcon icon=new NotifyIcon();
@@ -61,13 +71,17 @@ class Tray:ApplicationContext {
    }
   }catch{return false;}
  }
+ static bool IsOwnRelay(){
+  foreach(var p in Process.GetProcessesByName("node"))using(p){if(Own(p))return true;}
+  return false;
+ }
  void Find(){
   child=null;
   foreach(Process p in Process.GetProcessesByName("node")){if(Own(p)){child=p;return;}p.Dispose();}
  }
  void Stop(){
   if(child!=null&&!child.HasExited){
-   if(!Own(child))throw new Exception("Не удалось подтвердить процесс TV Link.");
+   if(!Own(child))throw new Exception(L("Не удалось подтвердить процесс TV Link.","Cannot verify TV Link process."));
    child.Kill();child.WaitForExit(2000);child.Dispose();child=null;
   }
  }
@@ -84,14 +98,14 @@ class Tray:ApplicationContext {
     retry=DateTime.Now.AddSeconds(12);
     child=Process.Start(new ProcessStartInfo(node,"\""+script+"\""){WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true});
    }
-   bool connected=listening&&net.GetActiveTcpConnections().Any(x=>x.LocalEndPoint.Port==port&&x.RemoteEndPoint.Address.ToString()==tv&&x.State==TcpState.Established);
-   state.Text=!enabled?"TV Link выключен":!home?"Проверь IP компьютера":listening?(child==null?"Порт занят":"TV Link запущен"):available?"Запуск TV Link…":"Ожидание прокси";
-   vpn.Text=available?"Прокси · порт доступен":"Прокси · нет подключения";
-   screen.Text=connected?"Samsung · есть соединение":"Samsung · нет сеанса через ПК";
-   toggle.Text=enabled?"Остановить TV Link":"Включить TV Link";
+   bool connected=child!=null&&listening&&net.GetActiveTcpConnections().Any(x=>x.LocalEndPoint.Port==port&&x.LocalEndPoint.Address.ToString()==ip&&(paired||x.RemoteEndPoint.Address.ToString()==tv)&&x.State==TcpState.Established);
+   state.Text=!enabled?L("TV Link выключен","TV Link disabled"):!home?L("Проверь IP компьютера","Check PC address"):listening?(child==null?L("Порт занят","Port in use"):L("TV Link запущен","TV Link running")):available?L("Запуск TV Link…","Starting TV Link…"):L("Ожидание прокси","Waiting for proxy");
+   vpn.Text=available?L("Прокси · порт доступен","Proxy · port open"):L("Прокси · нет подключения","Proxy · unavailable");
+   screen.Text=connected?L("Samsung · есть соединение","Samsung · connected"):L("Samsung · нет сеанса через ПК","Samsung · no PC session");
+   toggle.Text=enabled?L("Остановить TV Link","Stop TV Link"):L("Включить TV Link","Start TV Link");
    icon.Icon=!enabled?off:available&&listening&&child!=null?good:wait;
    icon.Text="TV Link · "+state.Text;
-  }catch(Exception e){state.Text="Ошибка запуска";icon.Icon=wait;icon.Text=e.Message.Substring(0,Math.Min(60,e.Message.Length));}
+  }catch(Exception e){state.Text=L("Ошибка запуска","Startup failed");icon.Icon=wait;icon.Text=e.Message.Substring(0,Math.Min(60,e.Message.Length));}
  }
  void Show(){Tick();menu.Show(Cursor.Position);}
  Tray(EventWaitHandle signal,bool auto){
@@ -100,20 +114,28 @@ class Tray:ApplicationContext {
   state.Font=new Font(menu.Font,FontStyle.Bold);
   menu.Items.AddRange(new ToolStripItem[]{state,vpn,screen,new ToolStripSeparator(),toggle});
   toggle.Click+=(s,e)=>{try{if(enabled)Stop();enabled=!enabled;retry=DateTime.MinValue;Tick();}catch(Exception ex){Alert(ex.Message);}};
-  menu.Items.Add("Папка автозагрузки",null,(s,e)=>Process.Start("explorer.exe","shell:startup"));
+  menu.Items.Add(L("Настроить подключение","Connection settings"),null,(s,e)=>{
+   timer.Stop();
+   try{if(Setup()){Stop();LoadSettings();retry=DateTime.MinValue;Tick();}}
+   catch(Exception ex){Alert(ex.Message);}finally{timer.Start();}
+  });
+  menu.Items.Add(L("Папка автозагрузки","Open startup folder"),null,(s,e)=>Process.Start("explorer.exe","shell:startup"));
   menu.Items.Add(new ToolStripSeparator());
-  menu.Items.Add("Остановить и выйти",null,(s,e)=>{try{Stop();icon.Visible=false;ExitThread();}catch(Exception ex){Alert(ex.Message);}});
+  menu.Items.Add(L("Остановить и выйти","Stop and quit"),null,(s,e)=>{try{Stop();icon.Visible=false;ExitThread();}catch(Exception ex){Alert(ex.Message);}});
   menu.Opening+=(s,e)=>Tick();
   icon.Icon=wait;icon.ContextMenuStrip=menu;icon.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Show();};icon.Visible=true;
   timer.Interval=2500;timer.Tick+=(s,e)=>{if(wake.WaitOne(0))Show();else Tick();};timer.Start();Tick();
-  if(!auto)Alert("Нажми на значок с треугольником, чтобы открыть меню.");
+  if(!auto)Alert(L("Нажми на значок с треугольником, чтобы открыть меню.","Click the triangle in the tray to open the menu."));
  }
  [STAThread]static void Main(string[] args){
-  try{LoadSettings();}catch(Exception ex){if(args.Contains("--check")){Environment.ExitCode=1;return;}MessageBox.Show(ex.Message,"TV Link");return;}
-  if(args.Contains("--check"))return;
-  bool fresh;using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\TVLinkOpenMenu",out fresh)){
+  Application.EnableVisualStyles();
+  if(args.Contains("--check")){try{LoadSettings();}catch{Environment.ExitCode=1;}return;}
+  bool fresh;using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\TVLinkBetaOpenMenu",out fresh)){
    if(!fresh){if(!args.Contains("--auto"))signal.Set();return;}
-   Application.EnableVisualStyles();Application.Run(new Tray(signal,args.Contains("--auto")));
+   try{
+    try{LoadSettings();}catch{if(!Setup())return;LoadSettings();}
+   }catch(Exception ex){MessageBox.Show(ex.Message,"TV Link");return;}
+   Application.Run(new Tray(signal,args.Contains("--auto")));
   }
  }
 }
