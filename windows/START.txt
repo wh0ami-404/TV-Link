@@ -10,8 +10,8 @@ TV Link Beta 1.0.2   /   Samsung Tizen + Windows x64
 4. Для ПК запустите локальный HTTP-прокси и TVLinkTray.exe.
    IP телевизора обязателен. На Samsung откройте «Все настройки» →
    «Подключения» или «Общие» → «Сеть» → «Состояние сети» →
-   «Настройки IP». Введите IP телевизора и порт прокси в программе ПК.
-   Введите на телевизоре адрес и порт из зелёного блока окна.
+   «Настройки IP». Введите IP телевизора в программе ПК и сохраните.
+   Введите на телевизоре адрес и порт из блока «Введите на ТВ».
    Настройки открываются по значку треугольника рядом с часами.
 
 ENGLISH
@@ -22,8 +22,8 @@ ENGLISH
    local IP and HTTP CONNECT port on the TV. No Windows app is needed.
 4. For PC, start your local HTTP proxy and run TVLinkTray.exe.
    Find the required TV IP under All Settings > Connection or General >
-   Network > Network Status > IP Settings. Enter that IP and the local
-   proxy port on your PC. Copy the highlighted
+   Network > Network Status > IP Settings. Enter the TV IP and save.
+   Copy the highlighted
    computer address and port to the TV. Use the tray icon for settings.
 
 Unsigned beta. No VPN service included. Use a trusted home network.
