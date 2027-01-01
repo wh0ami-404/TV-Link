@@ -1,0 +1,14 @@
+/dist/
+/windows/config.json
+*.exe
+*.wgt
+*.p12
+*.pfx
+*.pem
+*.key
+*.log
+*.zip
+*.lnk
+.env*
+node_modules/
+__pycache__/

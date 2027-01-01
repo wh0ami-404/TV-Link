@@ -1,0 +1,92 @@
+﻿const fs = require("node:fs"),
+  vm = require("node:vm"),
+  assert = require("node:assert/strict");
+const test = require("node:test");
+const code = fs.readFileSync(require.resolve("../tv/menu.js"), "utf8");
+function boot(data = {}, online = true) {
+  let key,
+    flags,
+    requests = 0;
+  const els = {};
+  const env = {
+    document: {
+      getElementById: (id) => (els[id] ??= { style: {} }),
+      addEventListener: (n, fn) => (key = (k) => fn({ keyCode: k })),
+    },
+    localStorage: { getItem: (k) => data[k], setItem: (k, v) => (data[k] = v) },
+    XMLHttpRequest: function () {
+      this.open = () => requests++;
+      this.send = () => {
+        this.status = online ? 200 : 0;
+        this.responseText = "ready";
+        this.onloadend();
+      };
+    },
+    setTimeout() {},
+    tizen: {
+      ApplicationControlData: function (k, v) {
+        flags = v[0];
+      },
+      ApplicationControl: function () {},
+      application: { launchAppControl: (c, t, f) => f() },
+    },
+  };
+  vm.runInNewContext(code, env);
+  return {
+    key,
+    write: (digits) => [...digits].forEach((d) => key(48 + Number(d))),
+    flags: () => flags,
+    requests: () => requests,
+    els,
+  };
+}
+test("PC: configure full IP, save and open", () => {
+  const app = boot();
+  app.key(13);
+  app.write("01000000201248763");
+  app.key(13);
+  app.key(13);
+  assert.match(app.flags(), /http:\/\/10\.0\.2\.12:48763 /);
+});
+test("Phone: cold start without PC, remember choice and cancel edits", () => {
+  const data = {};
+  let app = boot(data, false);
+  app.key(39);
+  app.key(13);
+  app.write("17201600101910808");
+  app.key(13);
+  app.key(13);
+  app = boot(data, false);
+  app.key(40);
+  app.key(38);
+  app.key(10009);
+  app.key(13);
+  assert.match(app.flags(), /http:\/\/172\.16\.1\.19:10808 /);
+  assert.equal(app.requests(), 0);
+});
+test("Invalid endpoint never launches", () => {
+  for (const bad of [
+    "00800800800810808",
+    "19216825600110808",
+    "01000000000100000",
+    "01000000000165536",
+  ]) {
+    const app = boot();
+    app.key(13);
+    app.write(bad);
+    app.key(13);
+    assert.match(app.els.msg.textContent, /IPv4/);
+    assert.equal(app.flags(), undefined);
+  }
+});
+test("Offline computer allows switching back to phone", () => {
+  const app = boot(
+    { computer: "01000000201248763", phone: "01000000201310808" },
+    false,
+  );
+  app.key(13);
+  assert.equal(app.flags(), undefined);
+  app.key(39);
+  app.key(13);
+  assert.match(app.flags(), /10\.0\.2\.13:10808/);
+});
