@@ -1,16 +1,21 @@
-﻿# TV Link for Samsung Tizen
+# TV Link for Samsung Tizen
 
-[Инструкция на русском](README_RU.md) · [Architecture](docs/architecture.md)
+[Инструкция на русском](README_RU.md) · **[Download TVLink.wgt](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.1-beta.1/TVLink.wgt)** · [Report compatibility](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml) · [Architecture](docs/architecture.md)
 
-Use a Samsung remote to open the YouTube TV interface through a proxy on your home network. Choose a phone with an HTTP proxy or a Windows relay. The phone path works independently of the PC. The TV plays the video.
+**Open YouTube on a Samsung TV through your iPhone or Windows PC.** Pick the connection with your remote. The TV plays the video. With the phone option, you can turn the PC off after setup.
 
-![TV Link menu with Computer and iPhone options](docs/menu.png)
+![TV Link on Samsung Tizen — computer and iPhone options](docs/menu-en.png)
 
-**Experimental.** The original configuration played video on a Samsung M70H running Tizen 10. The portable build adds full IPv4 editing and a separate app ID. It has passed local tests but still needs hardware verification. The UI is in Russian. The launcher depends on a firmware-specific Cobalt target that may be missing or restricted on another TV. This is an independent project with no affiliation to Samsung, Google or Happ.
+## Before you install
 
-## Build and install
+- You need a Tizen TV that allows Cobalt launches and your own HTTP CONNECT proxy on the same trusted LAN. No router changes required.
+- The original setup played video on a Samsung M70H running Tizen 10. This public beta has a separate app ID and address editor. It still needs hardware testing. Some firmware may block the launch.
+- Addresses stay in local storage on your TV. The widget ships without any configured endpoints, credentials or subscription.
+- **Press Up on the home screen** to switch between English and Russian. Choose a device with Left or Right, press Down to edit, then OK to save and OK again to launch.
 
-1. Use Python 3.9+ from the repository root. Run `python build.py`. This produces an **unsigned** `dist/TVLink.wgt` using only the Python standard library.
+## Install
+
+1. [Download the unsigned widget](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.1-beta.1/TVLink.wgt) or run `python build.py` from the repository root with Python 3.9+ to build `dist/TVLink.wgt`.
 2. On your TV, follow [Samsung’s developer mode instructions](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html). Enter the development PC’s LAN address and restart the TV.
 3. Sign the widget for your own device with a Samsung certificate and install it. The original setup used [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) and its local file install option with Samsung partner signing. Review permissions before authorizing a third-party tool. Keep your certificate, keys and account details private.
 4. Open **TV Link** under Apps. Leave the stock YouTube tile installed. Opening it directly does not apply the TV Link selection.
@@ -44,3 +49,9 @@ Enter three digits per IP octet and five per port. For example, enter `010.000.0
 ## Tests
 
 Run `node --test tests/*.test.cjs` with Node.js 24. Tests exercise the remote, saved settings and a local CONNECT stub. See [developer notes](AGENTS.md) for the hardware checklist.
+
+## Does your TV work?
+
+[Share a compatibility report](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml) even if it worked on the first try. A new video and a seek with the computer off are especially useful checks. Omit IP addresses, serial numbers, sign-in codes and subscription links.
+
+Independent project. No affiliation with Samsung, Google or Happ.

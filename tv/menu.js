@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const el = (id) => document.getElementById(id);
 const keys = ["computer", "phone"];
 const defaults = [48763, 10808];
@@ -25,23 +25,57 @@ let edit = false,
   busy = false,
   digits = "",
   cursor = 0;
+let language =
+  get("language") === "ru" || get("language") === "en"
+    ? get("language")
+    : typeof navigator !== "undefined" && /^ru/i.test(navigator.language)
+      ? "ru"
+      : "en";
+const t = (ru, en) => (language === "ru" ? ru : en);
 function draw() {
+  if (document.documentElement) document.documentElement.lang = language;
+  el("language").textContent = edit ? "" : t("↑  English", "↑  Русский");
+  el("computer").textContent = t("Компьютер", "Computer");
+  el("title").textContent = t(
+    "Как подключить YouTube?",
+    "How should YouTube connect?",
+  );
+  el("hint").textContent = t(
+    "Введите локальный IPv4 и порт. Для 7 введите 007.",
+    "Enter a local IPv4 address and port. Use 007 for 7.",
+  );
   el("home").style.display = edit ? "none" : "block";
   el("edit").style.display = edit ? "block" : "none";
   el("pc").className = selected ? "" : "focus";
   el("phone").className = selected ? "focus" : "";
-  el("pcstate").textContent = parse(entries[0]) || "Указать адрес ПК";
-  el("addr").textContent = parse(entries[1]) || "Указать адрес Happ";
+  el("pcstate").textContent =
+    parse(entries[0]) || t("Указать адрес ПК", "Set computer address");
+  el("addr").textContent =
+    parse(entries[1]) || t("Указать адрес Happ", "Set phone proxy address");
   el("msg").textContent = edit
     ? ""
     : selected
-      ? "Подключи iPhone к домашнему Wi-Fi и включи LAN в Happ."
-      : "На компьютере должны работать TV Link и локальный прокси.";
+      ? t(
+          "Подключи iPhone к домашнему Wi-Fi и включи LAN в Happ.",
+          "Connect your phone to home Wi-Fi and enable LAN sharing in your proxy app.",
+        )
+      : t(
+          "На компьютере должны работать TV Link и локальный прокси.",
+          "Start TV Link and your local proxy on the computer.",
+        );
   el("help").textContent = edit
-    ? "← →  Цифра   ·   ↑ ↓  Изменить   ·   OK  Сохранить   ·   Назад  Отмена"
-    : "← →  Выбор   ·   OK  Открыть   ·   ↓  Изменить адрес   ·   Назад  Выход";
+    ? t(
+        "← →  Цифра   ·   ↑ ↓  Изменить   ·   OK  Сохранить   ·   Назад  Отмена",
+        "← →  Digit   ·   ↑ ↓  Adjust   ·   OK  Save   ·   Back  Cancel",
+      )
+    : t(
+        "← →  Выбор   ·   OK  Открыть   ·   ↓  Изменить адрес   ·   Назад  Выход",
+        "← →  Choose   ·   OK  Open   ·   ↓  Edit address   ·   Back  Exit",
+      );
   if (edit) {
-    el("heading").textContent = selected ? "Адрес iPhone" : "Адрес компьютера";
+    el("heading").textContent = selected
+      ? t("Адрес iPhone", "iPhone address")
+      : t("Адрес компьютера", "Computer address");
     el("num").innerHTML = digits
       .split("")
       .map(
@@ -86,10 +120,10 @@ function launch(url) {
         try {
           localStorage.setItem("last", keys[selected]);
         } catch {}
-        el("msg").textContent = "Открываю YouTube…";
+        el("msg").textContent = t("Открываю YouTube…", "Opening YouTube…");
         setTimeout(() => tizen.application.getCurrentApplication().exit(), 700);
       },
-      (e) => fail("Ошибка запуска: " + e.message),
+      (e) => fail(t("Ошибка запуска: ", "Launch failed: ") + e.message),
     );
   } catch (e) {
     fail(e.message);
@@ -101,7 +135,10 @@ function openSelected() {
   busy = true;
   const url = "http://" + address;
   if (selected) return launch(url);
-  el("msg").textContent = "Проверяю подключение к ПК…";
+  el("msg").textContent = t(
+    "Проверяю подключение к ПК…",
+    "Checking computer connection…",
+  );
   try {
     const req = new XMLHttpRequest();
     req.open("GET", url + "/ready");
@@ -109,7 +146,12 @@ function openSelected() {
     req.onloadend = () =>
       req.status === 200 && req.responseText === "ready"
         ? launch(url)
-        : fail("Нет связи с ПК. Проверь адрес и локальный прокси.");
+        : fail(
+            t(
+              "Нет связи с ПК. Проверь адрес и локальный прокси.",
+              "Computer unreachable. Check the address and the relay.",
+            ),
+          );
     req.send();
   } catch (e) {
     fail(e.message);
@@ -126,6 +168,14 @@ document.addEventListener("keydown", (e) => {
   }
   if (busy) return;
   if (!edit) {
+    if (k === 38) {
+      language = t("en", "ru");
+      try {
+        localStorage.setItem("language", language);
+      } catch {}
+      draw();
+      return;
+    }
     if (k === 40) return settings();
     if (k === 37 || k === 39) {
       selected = Number(k === 39);
@@ -142,14 +192,25 @@ document.addEventListener("keydown", (e) => {
     if (k >= 48) cursor = (cursor + 1) % 17;
   }
   if (k === 13) {
-    if (!parse(digits)) return fail("Нужны частный IPv4 и порт от 1 до 65535.");
+    if (!parse(digits))
+      return fail(
+        t(
+          "Нужны частный IPv4 и порт от 1 до 65535.",
+          "Enter a private IPv4 address and a port from 1 to 65535.",
+        ),
+      );
     entries[selected] = digits;
     edit = false;
     try {
       localStorage.setItem(keys[selected], digits);
     } catch {
       draw();
-      return fail("Адрес сохранён только до выхода.");
+      return fail(
+        t(
+          "Адрес сохранён только до выхода.",
+          "Address saved for this session only.",
+        ),
+      );
     }
   }
   draw();

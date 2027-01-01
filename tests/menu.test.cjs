@@ -90,3 +90,25 @@ test("Offline computer allows switching back to phone", () => {
   app.key(13);
   assert.match(app.flags(), /10\.0\.2\.13:10808/);
 });
+test("Language survives restart and Up edits only digits inside settings", () => {
+  const db = {},
+    app = boot(db);
+  assert.equal(app.els.computer.textContent, "Computer");
+  app.key(38);
+  assert.equal(db.language, "ru");
+  const next = boot(db);
+  assert.equal(next.els.computer.textContent, "Компьютер");
+  next.key(40);
+  next.key(38);
+  assert.equal(db.language, "ru");
+  assert.match(next.els.hint.textContent, /Введите/);
+  next.key(27);
+  next.key(38);
+  assert.equal(db.language, "en");
+});
+test("HTML contains all menu targets and no damaged text", () => {
+  const html = fs.readFileSync(require.resolve("../tv/index.html"), "utf8");
+  for (const [, id] of code.matchAll(/el\("([^"]+)"\)/g))
+    assert.ok(html.includes('id="' + id + '"'), id);
+  assert(!/\?{3}|�/.test(html + code));
+});

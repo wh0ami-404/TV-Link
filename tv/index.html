@@ -27,6 +27,12 @@
       letter-spacing: 0.08em;
       color: #8cebd9;
     }
+    #language {
+      float: right;
+      font-size: 1.4vw;
+      letter-spacing: 0;
+      color: #becfe2;
+    }
     h1 {
       font-size: 4vw;
       letter-spacing: -0.03em;
@@ -97,17 +103,17 @@
     }
   </style>
   <main>
-    <header>▶ &nbsp; TV LINK</header>
+    <header>▶ &nbsp; TV LINK<span id="language"></span></header>
     <div id="home">
-      <h1>Как подключить YouTube?</h1>
+      <h1 id="title">Как подключить YouTube?</h1>
       <section>
         <article id="pc">
           <svg viewBox="0 0 64 64">
             <rect x="4" y="7" width="56" height="38" rx="4" />
             <path d="M32 46v10M19 56h26" />
           </svg>
-          <h2>Компьютер</h2>
-          <p id="pcstate">Проверяю TV Link…</p>
+          <h2 id="computer">Компьютер</h2>
+          <p id="pcstate">Указать адрес ПК</p>
         </article>
         <article id="phone">
           <svg viewBox="0 0 64 64">
@@ -121,7 +127,7 @@
     </div>
     <div id="edit">
       <h1 id="heading"></h1>
-      <p>??????? ????????? IPv4 ? ????. ??? 7 ??????? 007.</p>
+      <p id="hint">Введите локальный IPv4 и порт. Для 7 введите 007.</p>
       <div id="num"></div>
     </div>
     <p id="msg"></p>
