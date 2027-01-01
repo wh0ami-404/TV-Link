@@ -25,6 +25,8 @@ if sha(node) != 'ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c3
 if sha(license_file) != '5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777f14c62ace':
     raise SystemExit('Expected the original Node.js v24.21.0 LICENSE in dist/Node-LICENSE.txt')
 
+if sha(widget) not in (root / 'windows/Installer.cs').read_text(encoding='utf-8'):
+    raise SystemExit('Installer pin does not match widget')
 files = [widget, node, license_file, root / 'windows/TVLinkTray.exe',
          root / 'windows/tv-link.cjs', root / 'windows/START.txt',
          root / 'README.md', root / 'README_RU.md']

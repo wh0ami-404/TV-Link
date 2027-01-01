@@ -66,11 +66,11 @@ partial class Tray {
    var side=new Panel{Bounds=new Rectangle(526,0,324,540),BackColor=Color.FromArgb(17,26,43)};
    side.Paint+=ScreenArt;f.Controls.Add(side);
    var pale=Color.FromArgb(193,206,227);
-   Caption(side,L("Введите на ТВ","Enter on the TV"),30,222,279,40,17,Color.White,true);
+   Caption(side,L("После установки","After installation"),30,222,279,40,17,Color.White,true);
    var summary=Caption(side,"",31,269,278,62,10,pale);
    var endpoint=Caption(side,"",29,332,292,64,15,Color.FromArgb(255,206,163),true);
    endpoint.Font=new Font("Consolas",16,FontStyle.Bold);
-   Caption(side,L("Через телефон? Программа\nна ПК для этого не нужна.","Watching via phone?\nYou can close this window."),31,457,277,65,10,pale);
+   Caption(side,L("Если выберете телефон, после\nустановки ПК можно выключить.","Using a phone? After setup,\nyou can turn off the PC."),31,457,277,65,10,pale);
    var heading=Caption(f,L("Подключение Samsung","Connect your Samsung TV"),30,22,472,45,19,ink,true);
    var status=Caption(f,"",33,74,470,29,10,muted);
    Caption(side,L("Нули слева нужны для ввода с пульта.","Leading zeros match the TV editor."),31,399,287,29,9,pale);
@@ -88,7 +88,7 @@ partial class Tray {
    Control[] fields={pc,target,local,proxy};
    var basic=new List<Control>{guide};
    var advanced=new List<Control>();
-   basic.Add(Caption(f,L("Введите IP телевизора и нажмите «Сохранить».","Enter the TV address, then choose Save."),33,112,475,29,10.5f,ink));
+   basic.Add(Caption(f,L("Первый запуск? Введите IP и нажмите «Установить на ТВ».","Enter the TV address. First time? Choose Install on TV."),33,112,475,29,10.5f,ink));
    basic.Add(Caption(f,L("Где найти IP телевизора","Where to find the TV address"),33,230,460,26,10,ink,true));
    basic.Add(Caption(f,L("Адрес этого компьютера","This computer’s address"),33,323,460,26,10,ink,true));
    var pcInfo=Caption(f,"",33,354,465,37,12,ink);
@@ -137,19 +137,26 @@ partial class Tray {
    };
    EventHandler refresh=(s,e)=>{
     pcInfo.Text=pc.Text;
-    summary.Text=addresses.Length==0?L("Подключите ПК к сети и откройте окно заново.","Connect to your LAN and reopen setup."):L("В TV Link выберите «Компьютер» и нажмите ↓. Введите IP и порт ПК.","Choose Computer in TV Link, press ↓ and enter the PC address and port.");
+    summary.Text=addresses.Length==0?L("Подключите ПК к сети и откройте окно заново.","Connect to your LAN and reopen setup."):L("Для ПК выберите «Компьютер» в TV Link, нажмите ↓ и введите","For PC playback, select Computer in TV Link, press ↓ and enter");
     endpoint.Text=addresses.Length==0?"":"IP    "+String.Join(".",pc.Text.Split('.').Select(x=>x.PadLeft(3,'0')))+"\n"+L("Порт  ","Port  ")+local.Value.ToString("00000");
     bool found=IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==proxy.Value&&x.Address.ToString()=="127.0.0.1");
     status.ForeColor=found?Color.FromArgb(0,108,76):Color.FromArgb(148,78,3);
-    status.Text=found?L("●  Порт прокси на ПК доступен","●  Local proxy port is open"):L("●  Запустите прокси или проверьте порт в настройках","●  Start your local proxy or check the port");
+    status.Text=found?L("●  Порт прокси на ПК доступен","●  Local proxy port is open"):L("●  Для установки прокси на ПК не нужен","●  Install without a PC proxy");
    };
    var poll=new System.Windows.Forms.Timer{Interval=3000};
    poll.Tick+=refresh;poll.Start();f.FormClosed+=(s,e)=>poll.Dispose();
    pc.SelectedIndexChanged+=refresh;local.ValueChanged+=refresh;proxy.ValueChanged+=refresh;refresh(null,null);
    var ok=new Button{Text=L("Сохранить","Save"),Left=317,Top=468,Width=174,Height=43,TabIndex=6,BackColor=blue,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
-   var cancel=new Button{Text=L("Отмена","Cancel"),Left=183,Top=468,TabIndex=7,Width=120,Height=42,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.Cancel};
+   var cancel=new Button{Text=L("Отмена","Cancel"),Left=209,Top=468,TabIndex=7,Width=100,Height=42,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.Cancel};
    cancel.FlatAppearance.BorderSize=0;ok.FlatAppearance.BorderSize=0;
-   f.Controls.AddRange(new Control[]{guide,auto,ok,cancel});
+   var install=new Button{Text=L("Установить на ТВ","Install on TV"),Bounds=new Rectangle(35,468,170,43),TabIndex=5,ForeColor=blue,FlatStyle=FlatStyle.Flat};
+   install.Click+=(s,e)=>{
+    string a=pc.Text,b=target.Text.Trim();
+    if(!Private(a)){page(true);MessageBox.Show(f,L("Выберите домашнюю сеть ПК.","Select the computer's home network."));return;}
+    if(!Private(b)||a==b){page(false);MessageBox.Show(f,L("Введите IP телевизора. Он отличается от IP компьютера.","Enter the TV address, which differs from the PC address.")+"\n\n"+guide.Text);target.Focus();return;}
+    Installation(f,a,b);
+   };
+   f.Controls.AddRange(new Control[]{guide,auto,ok,cancel,install});
    f.AcceptButton=ok;f.CancelButton=cancel;f.Shown+=(s,e)=>target.Focus();
    ok.Click+=(s,e)=>{
     try{

@@ -1,31 +1,19 @@
-TV Link Beta 1.0.2   /   Samsung Tizen + Windows x64
+TV Link 1.0.2 Beta 3   /   Windows x64 + Samsung Tizen
 
-РУССКИЙ
+1. Распакуйте весь ZIP. Запустите TVLinkTray.exe.
+2. Введите IP телевизора. Нажмите «Установить на ТВ».
+3. Следуйте подсказкам. При первом запуске нужен режим разработчика.
+4. Откройте TV Link Beta на ТВ. Для телефона выберите iPhone.
+   Для режима ПК запустите свой прокси и нажмите «Сохранить» на ПК.
 
-1. Полностью распакуйте ZIP в отдельную папку, например в «Документы».
-2. Подпишите TVLink.wgt для своего телевизора и установите его.
-   Пошаговая инструкция в README_RU.md.
-3. Для iPhone включите доступ по локальной сети в приложении прокси.
-   Введите на ТВ IP телефона и его порт HTTP CONNECT. Windows не нужна.
-4. Для ПК запустите локальный HTTP-прокси и TVLinkTray.exe.
-   IP телевизора обязателен. На Samsung откройте «Все настройки» →
-   «Подключения» или «Общие» → «Сеть» → «Состояние сети» →
-   «Настройки IP». Введите IP телевизора в программе ПК и сохраните.
-   Введите на телевизоре адрес и порт из блока «Введите на ТВ».
-   Настройки открываются по значку треугольника рядом с часами.
+1. Extract the entire ZIP and run TVLinkTray.exe.
+2. Enter the TV address and select Install on TV.
+3. Follow the prompts to enable Developer Mode.
+4. Open TV Link Beta on the TV. Select iPhone for phone playback.
+   For PC playback start your proxy and click Save on the computer.
 
-ENGLISH
-
-1. Extract the entire ZIP into a writable folder such as Documents.
-2. Sign TVLink.wgt for your own TV and install it. See README.md.
-3. For iPhone, enable LAN access in your proxy app. Enter the phone's
-   local IP and HTTP CONNECT port on the TV. No Windows app is needed.
-4. For PC, start your local HTTP proxy and run TVLinkTray.exe.
-   Find the required TV IP under All Settings > Connection or General >
-   Network > Network Status > IP Settings. Enter the TV IP and save.
-   Copy the highlighted
-   computer address and port to the TV. Use the tray icon for settings.
-
-Unsigned beta. No VPN service included. Use a trusted home network.
-Node.js v24.21.0 win-x64 / Node-LICENSE.txt
+README_RU.md / README.md
 https://github.com/wh0ami-404/TV-Link
+Unsigned Windows app. Requires your own HTTP CONNECT proxy for playback.
+Downloads Apps2Samsung 3.3.1 on confirmation. Samsung sign-in may be required.
+Node.js 24.21.0 x64 / Node-LICENSE.txt
