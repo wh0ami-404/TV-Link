@@ -10,7 +10,9 @@ I built TV Link to get around YouTube throttling in Russia. TV Link launches the
 
 ## Start here
 
-Download the Windows ZIP above, extract the entire folder and run **TVLinkTray.exe**. It includes the TV widget and Node.js. The **Source code** archives are for developers.
+**Already have [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) connected to your TV?** Open the [community catalog](https://github.com/Apps2Samsung/tizen-community-packages), find **TV Link** under **Streaming** and select **Install**. Open TV Link on your TV and follow the [phone setup](#phone). For phone mode you can skip the Windows ZIP. For computer mode you still need **TVLinkTray.exe** from the ZIP.
+
+**First time installing a Samsung TV app from a PC?** Download the Windows ZIP above, extract the entire folder and run **TVLinkTray.exe**. It includes the TV widget and Node.js. The **Source code** archives are for developers.
 
 **Already using TV Link?** An iPhone tile means your TV still has the older menu. TV Link on Windows skips existing installations. To get the Phone tile, manually install **TVLink.wgt** from this ZIP using [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) and the original Samsung Partner signing certificate. If the update is rejected, keep your working installation. To update Windows, quit the previous tray app before launching the extracted copy.
 
