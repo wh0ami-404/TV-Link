@@ -1,15 +1,24 @@
-TV Link 1.0.2 Beta 3   /   Windows x64 + Samsung Tizen
+TV Link 1.0.3 Beta 1   /   Windows x64 + Samsung Tizen
+
+Откройте TV-Link-RU.html в браузере. Там есть пошаговая инструкция,
+порядок проверки INCY и подсказка для ввода цифр с пульта.
+
+Мастер пропускает уже установленную плитку. Для обновления см. README_RU.md.
 
 1. Распакуйте весь ZIP. Запустите TVLinkTray.exe.
 2. Введите IP телевизора. Нажмите «Установить на ТВ».
 3. Следуйте подсказкам. При первом запуске нужен режим разработчика.
-4. Откройте TV Link Beta на ТВ. Для телефона выберите iPhone.
+4. Откройте TV Link Beta на ТВ. Выберите «Телефон» (раньше «iPhone»).
+   Введите IP телефона в Wi-Fi и порт HTTP из его приложения.
    Для режима ПК запустите свой прокси и нажмите «Сохранить» на ПК.
+
+The wizard skips existing installations. See README.md for updates.
 
 1. Extract the entire ZIP and run TVLinkTray.exe.
 2. Enter the TV address and select Install on TV.
 3. Follow the prompts to enable Developer Mode.
-4. Open TV Link Beta on the TV. Select iPhone for phone playback.
+4. Open TV Link Beta on the TV. Select Phone (previously iPhone).
+   Enter the phone Wi-Fi IP and HTTP port from the phone proxy app.
    For PC playback start your proxy and click Save on the computer.
 
 README_RU.md / README.md

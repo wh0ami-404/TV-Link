@@ -1,7 +1,7 @@
 "use strict";
 const el = (id) => document.getElementById(id);
 const keys = ["computer", "phone"];
-const defaults = [48763, 10808];
+const blanks = "_".repeat(17);
 function get(key) {
   try {
     return localStorage.getItem(key);
@@ -36,14 +36,16 @@ function draw() {
   if (document.documentElement) document.documentElement.lang = language;
   el("language").textContent = edit ? "" : t("↑  English", "↑  Русский");
   el("computer").textContent = t("Компьютер", "Computer");
+  el("mobile").textContent = t("Телефон", "Phone");
   el("title").textContent = t(
     "Как подключить YouTube?",
     "How should YouTube connect?",
   );
-  el("hint").textContent = t(
-    "Введите локальный IPv4 и порт. Для 7 введите 007.",
-    "Enter a local IPv4 address and port. Use 007 for 7.",
-  );
+  el("hint").textContent = selected
+    ? t("Введите IP телефона в Wi-Fi и порт HTTP из приложения на телефоне.",
+        "Enter the phone’s Wi-Fi IP and HTTP port from its proxy app.")
+    : t("Введите IP и порт из правой части окна TV Link на компьютере.",
+        "Enter the IP and port shown on the right in TV Link on your PC.");
   el("home").style.display = edit ? "none" : "block";
   el("edit").style.display = edit ? "block" : "none";
   el("pc").className = selected ? "" : "focus";
@@ -51,12 +53,12 @@ function draw() {
   el("pcstate").textContent =
     parse(entries[0]) || t("Указать адрес ПК", "Set computer address");
   el("addr").textContent =
-    parse(entries[1]) || t("Указать адрес Happ", "Set phone proxy address");
+    parse(entries[1]) || t("Указать адрес телефона", "Set phone proxy address");
   el("msg").textContent = edit
     ? ""
     : selected
       ? t(
-          "Подключи iPhone к домашнему Wi-Fi и включи LAN в Happ.",
+          "Подключите телефон к домашнему Wi-Fi и разрешите доступ к прокси по сети.",
           "Connect your phone to home Wi-Fi and enable LAN sharing in your proxy app.",
         )
       : t(
@@ -74,7 +76,7 @@ function draw() {
       );
   if (edit) {
     el("heading").textContent = selected
-      ? t("Адрес iPhone", "iPhone address")
+      ? t("Адрес телефона", "Phone address")
       : t("Адрес компьютера", "Computer address");
     el("num").innerHTML = digits
       .split("")
@@ -90,7 +92,7 @@ function settings() {
   edit = true;
   digits = parse(entries[selected])
     ? entries[selected]
-    : "192168001000" + String(defaults[selected]).padStart(5, "0");
+    : blanks;
   cursor = 0;
   draw();
 }
@@ -187,11 +189,21 @@ document.addEventListener("keydown", (e) => {
   if (k === 37 || k === 39) cursor = (cursor + (k === 37 ? 16 : 1)) % 17;
   if ((k >= 48 && k <= 57) || k === 38 || k === 40) {
     const value =
-      k >= 48 ? k - 48 : (Number(digits[cursor]) + (k === 38 ? 1 : 9)) % 10;
+      k >= 48 ? k - 48 : digits[cursor] === "_"
+          ? (k === 38 ? 0 : 9)
+          : (Number(digits[cursor]) + (k === 38 ? 1 : 9)) % 10;
     digits = digits.slice(0, cursor) + value + digits.slice(cursor + 1);
     if (k >= 48) cursor = (cursor + 1) % 17;
   }
   if (k === 13) {
+    if (digits.includes("_")) {
+      cursor = digits.indexOf("_");
+      draw();
+      return fail(t(
+        "Заполните все позиции. Добавьте нули слева. ↑ ставит 0, ↓ ставит 9.",
+        "Fill every position. Add leading zeros. Up enters 0, Down enters 9.",
+      ));
+    }
     if (!parse(digits))
       return fail(
         t(

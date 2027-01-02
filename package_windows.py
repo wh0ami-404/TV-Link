@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import shutil
+import argparse
 
 root = Path(__file__).resolve().parent
 dist = root / 'dist'
@@ -27,7 +28,10 @@ if sha(license_file) != '5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777
 
 if sha(widget) not in (root / 'windows/Installer.cs').read_text(encoding='utf-8'):
     raise SystemExit('Installer pin does not match widget')
-files = [widget, node, license_file, root / 'windows/TVLinkTray.exe',
+parser = argparse.ArgumentParser()
+parser.add_argument('--staged', action='store_true', help='Use dist/TVLinkTray.exe when the installed tray is running')
+tray = (dist if parser.parse_args().staged else root / 'windows') / 'TVLinkTray.exe'
+files = [widget, node, license_file, root / 'TV-Link-RU.html', tray,
          root / 'windows/tv-link.cjs', root / 'windows/START.txt',
          root / 'README.md', root / 'README_RU.md']
 docs = ['menu.png', 'menu-en.png', 'windows.png', 'windows-ru.png', 'architecture.md']

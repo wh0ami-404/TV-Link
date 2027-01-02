@@ -76,7 +76,7 @@ partial class Tray {
    Caption(side,L("Нули слева нужны для ввода с пульта.","Leading zeros match the TV editor."),31,399,287,29,9,pale);
    var pc=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
    pc.Items.AddRange(addresses);
-   if(addresses.Length>0)pc.SelectedIndex=Math.Max(0,Array.IndexOf(addresses,old==null?"":old.pc));
+   pc.SelectedIndex=addresses.Length==1?0:Array.IndexOf(addresses,old==null?"":old.pc);
    var target=new TextBox{Text=old==null?"":old.tv,AccessibleName=L("IP телевизора, обязательное поле","TV IP, required")};
    var guide=new Label{Left=33,Top=257,Width=475,Height=53,ForeColor=muted,Font=new Font("Segoe UI",9.5f),
     Text=L("«Все настройки» → «Подключения» или «Общие»\n→ «Сеть» → «Состояние сети» → «Настройки IP» → «IP-адрес».",
@@ -130,29 +130,33 @@ partial class Tray {
    pc.SelectionChangeCommitted+=(s,e)=>manualPC=true;
    target.TextChanged+=(s,e)=>{
     string input=target.Text.Trim();
-    if(manualPC||!Private(input))return;
+    if(manualPC)return;
+    if(addresses.Length>1)pc.SelectedIndex=Array.IndexOf(addresses,old==null?"":old.pc);
+    if(!Private(input))return;
     var prefix=input.Substring(0,input.LastIndexOf('.')+1);
     var matches=addresses.Where(x=>x.StartsWith(prefix)&&x!=input).ToArray();
     if(matches.Length==1)pc.SelectedItem=matches[0];
+    else if(addresses.Length>1 && (old==null||old.tv!=input))pc.SelectedIndex=-1;
    };
    EventHandler refresh=(s,e)=>{
-    pcInfo.Text=pc.Text;
-    summary.Text=addresses.Length==0?L("Подключите ПК к сети и откройте окно заново.","Connect to your LAN and reopen setup."):L("Для ПК выберите «Компьютер» в TV Link, нажмите ↓ и введите","For PC playback, select Computer in TV Link, press ↓ and enter");
-    endpoint.Text=addresses.Length==0?"":"IP    "+String.Join(".",pc.Text.Split('.').Select(x=>x.PadLeft(3,'0')))+"\n"+L("Порт  ","Port  ")+local.Value.ToString("00000");
+    pcInfo.Text=Private(pc.Text)?pc.Text:Private(target.Text.Trim())?L("Выберите ПК в настройках сети","Choose the PC in network settings"):L("Сначала укажите IP телевизора","Enter the TV address first");
+    bool ready=Private(pc.Text)&&Private(target.Text.Trim())&&target.Text.Trim()!=pc.Text;
+    summary.Text=addresses.Length==0?L("Подключите ПК к сети и откройте окно заново.","Connect to your LAN and reopen setup."):!ready?L("Укажите IP телевизора. Если адрес ПК не выбран, откройте настройки сети.","Enter the TV IP. If needed, choose the PC in network settings."):L("Для ПК выберите «Компьютер» в TV Link, нажмите ↓ и введите","For PC playback, select Computer in TV Link, press ↓ and enter");
+    endpoint.Text=!ready?"":"IP    "+String.Join(".",pc.Text.Split('.').Select(x=>x.PadLeft(3,'0')))+"\n"+L("Порт  ","Port  ")+local.Value.ToString("00000");
     bool found=IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==proxy.Value&&x.Address.ToString()=="127.0.0.1");
     status.ForeColor=found?Color.FromArgb(0,108,76):Color.FromArgb(148,78,3);
     status.Text=found?L("●  Порт прокси на ПК доступен","●  Local proxy port is open"):L("●  Для установки прокси на ПК не нужен","●  Install without a PC proxy");
    };
    var poll=new System.Windows.Forms.Timer{Interval=3000};
    poll.Tick+=refresh;poll.Start();f.FormClosed+=(s,e)=>poll.Dispose();
-   pc.SelectedIndexChanged+=refresh;local.ValueChanged+=refresh;proxy.ValueChanged+=refresh;refresh(null,null);
+   target.TextChanged+=refresh;pc.SelectedIndexChanged+=refresh;local.ValueChanged+=refresh;proxy.ValueChanged+=refresh;refresh(null,null);
    var ok=new Button{Text=L("Сохранить","Save"),Left=317,Top=468,Width=174,Height=43,TabIndex=6,BackColor=blue,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
    var cancel=new Button{Text=L("Отмена","Cancel"),Left=209,Top=468,TabIndex=7,Width=100,Height=42,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.Cancel};
    cancel.FlatAppearance.BorderSize=0;ok.FlatAppearance.BorderSize=0;
    var install=new Button{Text=L("Установить на ТВ","Install on TV"),Bounds=new Rectangle(35,468,170,43),TabIndex=5,ForeColor=blue,FlatStyle=FlatStyle.Flat};
    install.Click+=(s,e)=>{
     string a=pc.Text,b=target.Text.Trim();
-    if(!Private(a)){page(true);MessageBox.Show(f,L("Выберите домашнюю сеть ПК.","Select the computer's home network."));return;}
+    if(Private(b)&&!Private(a)){page(true);MessageBox.Show(f,L("Выберите домашнюю сеть ПК.","Select the computer's home network."));return;}
     if(!Private(b)||a==b){page(false);MessageBox.Show(f,L("Введите IP телевизора. Он отличается от IP компьютера.","Enter the TV address, which differs from the PC address.")+"\n\n"+guide.Text);target.Focus();return;}
     Installation(f,a,b);
    };
@@ -161,7 +165,7 @@ partial class Tray {
    ok.Click+=(s,e)=>{
     try{
      var a=pc.Text;var b=target.Text.Trim();
-     if(!Private(a))throw new Exception(L("Выберите IP компьютера в домашней сети.","Choose your computer's local IP address."));
+     if(Private(b)&&!Private(a)){page(true);throw new Exception(L("Выберите IP компьютера в домашней сети.","Choose your computer's local IP address."));}
      if(!Private(b)||a==b){
       string message=b.Length==0?L("Введите IP телевизора для режима «Компьютер».","Enter the TV IP to use Computer mode."):
        a==b?L("Здесь нужен адрес телевизора. Вы ввели адрес компьютера.","Enter the TV address here. This is the computer address."):
@@ -170,7 +174,7 @@ partial class Tray {
       page(false);target.Focus();target.SelectAll();return;
      }
      if(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==local.Value&&(x.Address.ToString()==a||x.Address.ToString()=="0.0.0.0")) && !(old!=null && old.pc==a && old.port==local.Value && IsOwnRelay()))
-      {page(true);throw new Exception(L("Порт TV Link занят. Выберите другой, например 48764.","TV Link port is in use. Try a different port, such as 48764."));}
+      {page(true);throw new Exception(L("Порт TV Link занят. Выберите свободный порт и введите его на ТВ.","Choose a free TV Link port and enter the same port on the TV."));}
      if(old!=null && old.port>0 && a==old.pc && b==old.tv && local.Value==old.port && proxy.Value==old.upstream && auto.Checked==(old.fingerprint!=null)){
       f.DialogResult=DialogResult.Cancel;return;
      }

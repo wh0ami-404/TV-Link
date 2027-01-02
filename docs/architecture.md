@@ -36,4 +36,4 @@ an explicit list. Never distribute a folder after configuring it for a TV.
 
 Windows setup checks the bundled widget and verifies both the GitHub release ZIP and the extracted Apps2Samsung CLI against the hashes in windows/Installer.cs. It caches the helper under LocalAppData/TVLink. The user confirms before any download or TV action. The helper manages Samsung sign-in and signing. TV Link checks the installed application ID before and after the install. Existing apps are left alone, including older versions. The TV installer is separate from the Node relay.
 
-For this Windows release use the unchanged 1.0.2 widget from the previous release as dist/TVLink.wgt. Rebuilding the same assets with build.py may change ZIP timestamps. If releasing a newly built widget, check the exact files and update widgetHash before compiling the Windows app. Run node --test tests/*.test.cjs with Node 24.
+Run python build.py before compiling the Windows app. Verify the four assets and the widget hash in windows/Installer.cs when changing the widget. Run node --test tests/*.test.cjs with Node 24.

@@ -1,4 +1,4 @@
-﻿name: TV compatibility / Совместимость
+name: TV compatibility / Совместимость
 description: Share a working setup or a failed launch. Можно ответить на русском.
 title: "[TV] "
 body:
@@ -11,22 +11,23 @@ body:
     id: model
     attributes:
       label: Samsung model and Tizen version / Модель и версия Tizen
-      placeholder: M70H, Tizen 10
+      description: Model code only, no serial number / Только код модели, без серийного номера
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: TV Link version / Версия TV Link
-      placeholder: v1.0.1-beta.1
+      description: Include both versions if different / Если версии на ТВ и ПК различаются, укажите обе
   - type: dropdown
     id: path
     attributes:
       label: Connection / Подключение
       options:
-        - iPhone
+        - Phone (iPhone) / Телефон (iPhone)
+        - Phone (Android) / Телефон (Android)
         - Windows
-        - Both / Оба
+        - Phone and Windows / Телефон и Windows
         - Other / Другое
     validations:
       required: true

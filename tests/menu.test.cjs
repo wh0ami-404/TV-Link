@@ -1,4 +1,4 @@
-﻿const fs = require("node:fs"),
+const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
 const test = require("node:test");
@@ -111,4 +111,41 @@ test("HTML contains all menu targets and no damaged text", () => {
   for (const [, id] of code.matchAll(/el\("([^"]+)"\)/g))
     assert.ok(html.includes('id="' + id + '"'), id);
   assert(!/\?{3}|�/.test(html + code));
+});
+test("No sample can be saved on first setup, even after partial entry", () => {
+  for (const phone of [false, true]) {
+    const db = {};
+    const app = boot(db);
+    if (phone) app.key(39);
+    app.key(13);
+    assert.doesNotMatch(app.els.num.innerHTML, /[0-9]/);
+    assert.match(app.els.hint.textContent, phone ? /phone/ : /PC/);
+    app.key(13);
+    app.write("010000002012");
+    app.key(13);
+    assert.match(app.els.msg.textContent, /Fill every/);
+    assert.equal(app.requests(), 0);
+    assert.equal(app.flags(), undefined);
+    assert.deepEqual(db, {});
+    app.write("08080");
+    app.key(13);
+    assert.equal(db[phone ? "phone" : "computer"], "01000000201208080");
+  }
+});
+test("Remote arrows alone can fill a blank address and port", () => {
+  const db = {};
+  const app = boot(db);
+  app.key(39);
+  app.key(40);
+  for (const digit of "01000000101908080") {
+    if (digit === "9") app.key(40);
+    else for (let n = 0; n <= Number(digit); n++) app.key(38);
+    app.key(39);
+  }
+  app.key(13);
+  assert.equal(db.phone, "01000000101908080");
+  const next = boot(db);
+  next.key(39);
+  next.key(13);
+  assert.match(next.flags(), /10\.0\.1\.19:8080/);
 });
