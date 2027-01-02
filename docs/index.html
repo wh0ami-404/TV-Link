@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV Link — YouTube on Samsung TVs via a phone or PC VPN</title><meta name="description" content="Watch YouTube on Samsung Tizen using your phone or PC VPN. Use your TV remote and keep the router settings you have. Free setup with Windows or Apps2Samsung.">
+<link rel="canonical" href="https://wh0ami-404.github.io/TV-Link/"><link rel="alternate" hreflang="en" href="https://wh0ami-404.github.io/TV-Link/"><link rel="alternate" hreflang="ru" href="https://wh0ami-404.github.io/TV-Link/ru/">
+<meta property="og:title" content="TV Link — YouTube on Samsung TVs via a phone or PC VPN"><meta property="og:description" content="Watch YouTube on Samsung Tizen using your phone or PC VPN. Use your TV remote and keep the router settings you have. Free setup with Windows or Apps2Samsung."><meta property="og:image" content="https://wh0ami-404.github.io/TV-Link/menu-en.png"><meta property="og:url" content="https://wh0ami-404.github.io/TV-Link/"><meta property="og:type" content="website">
+<link rel="icon" href="./mark.png"><link rel="stylesheet" href="./site.css"></head>
+<body><nav><a class="logo" href="#top">TV Link</a><a class="guide" href="#setup">Install</a><a href="#faq">FAQ</a><a href="https://github.com/wh0ami-404/TV-Link">GitHub ↗</a><a lang="ru" href="ru/">Русский</a></nav>
+<main id="top"><div class="hero"><div><div class="eyebrow">Samsung Smart TV &nbsp; / &nbsp; Tizen 6.0+</div>
+<h1>YouTube on Samsung<span>via your phone’s VPN</span></h1>
+<p>Pick your phone or PC with the remote. Video plays on the TV itself. With your phone connected, you can turn off your PC after setup.</p>
+<div class="row"><a class="btn" href="https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.4-beta.1/TV-Link-Windows-x64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download for Windows</a><a href="#setup">How to install ↓</a></div>
+<small>Free · Windows x64 · ZIP · <a href="https://github.com/wh0ami-404/TV-Link/releases/tag/v1.0.4-beta.1">1.0.4 Beta 1</a></small></div>
+<figure class="preview"><a class="screen" href="./menu-en.png"><img width="1280" height="720" src="./menu-en.png" alt="TV Link menu with Computer and Phone options"></a><figcaption>TV menu · TV Link 1.0.3</figcaption></figure></div>
+<section id="setup"><div class="eyebrow">01 / Installation</div><h2>Install TV Link on your Samsung</h2>
+<div class="grid"><div>
+<ol><li>Connect your TV and PC to the same home network. Extract the entire ZIP and run <b>TVLinkTray.exe</b>. The Windows app is unsigned.</li>
+<li>On the TV, open Network Status → IP Settings. Enter the TV’s IP address in the Windows app and select <b>Install on TV</b>.</li>
+<li>On the TV, open Apps → App Settings and enter <b>12345</b>. Turn on Developer Mode. In Host PC IP, enter the computer address shown by TV Link without a port. Restart the TV.</li>
+<li>On Windows, select <b>Check and install</b>. If prompted, sign in on Samsung’s website. Open the <b>TV Link</b> tile on your TV.</li></ol>
+<a href="https://github.com/wh0ami-404/TV-Link/blob/main/README.md">Full setup and troubleshooting guide ↗</a></div>
+<figure class="setup"><a href="./windows.png"><img loading="lazy" src="./windows.png" alt="TV Link Windows setup window"></a><figcaption>Windows · 1.0.3 · Some labels changed in 1.0.4</figcaption></figure></div>
+<details><summary>Already using Apps2Samsung?</summary><p>If your TV is connected, find TV Link under Streaming and choose Install. You can skip the Windows ZIP for phone mode. <a href="https://github.com/Apps2Samsung/tizen-community-packages">Community catalog ↗</a></p></details></section>
+<section id="connect"><div class="eyebrow">02 / Connection</div><h2>Choose a device with your remote</h2>
+<div class="grid"><div><h3>Phone</h3><p>Join your home Wi-Fi. In Happ settings, allow LAN connections and reconnect your VPN. Select Phone → ↓ on the TV. Enter the phone’s current IP and HTTP proxy port from Happ. Press OK to save, then OK to launch. Keep the phone on Wi-Fi with its VPN active.</p></div>
+<div><h3>Computer</h3><p>Connect your VPN with a local HTTP proxy on the PC. Copy the PC address and TV Link port from the right panel of TV Link on Windows. Select Save. On the TV choose Computer → ↓, enter those values and press OK twice. Keep the PC awake.</p></div></div></section>
+<section id="faq"><div class="eyebrow">FAQ</div><h2>Common questions</h2>
+<details><summary>Will any VPN work?</summary><p>The VPN app must provide an HTTP CONNECT proxy reachable on your home network for phone mode or locally on your PC for computer mode. TV Link does not provide VPN servers. Use a trusted network and never forward ports to the internet.</p></details>
+<details><summary>Why does the TV show 005 instead of 5?</summary><p>The editor uses three digits per IP group. In a single group, 005 means 5. The port takes five digits. Use the values from your own device.</p></details>
+<details><summary>Why do I see a network error?</summary><p>Check that your phone is on home Wi-Fi with its VPN active. Your TV can use Ethernet on the same network. Check the IP and port again after switching networks. In computer mode, enter the TV Link port on the TV, keeping the proxy port on the PC.</p></details>
+<details><summary>Can I watch in 4K?</summary><p>We tested 2160p playback and seeking via iPhone over Wi-Fi on a Samsung M70H running Tizen 10 with TV Link 1.0.2. Cobalt support varies by firmware. Resolution also depends on the video and connection.</p></details>
+<div class="row"><a href="https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml">Share your TV compatibility results ↗</a></div><small>GitHub issues are public. Omit IP addresses, serial numbers and sign-in codes.</small></section></main>
+<footer><p>Independent project, unaffiliated with Samsung, Google or Happ.</p><a href="https://github.com/wh0ami-404/TV-Link">wh0ami-404 / TV Link ↗</a></footer></body></html>
