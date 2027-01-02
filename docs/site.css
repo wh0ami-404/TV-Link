@@ -40,3 +40,4 @@ footer{padding:30px 0 54px;border-top:1px solid var(--line);font-size:14px}foote
 @media(max-width:950px){.hero,.grid{grid-template-columns:1fr;gap:42px}.hero{padding:55px 0}.preview,.setup{max-width:680px;width:100%;margin:auto}.preview:before{inset:-15% -4%}h1{font-size:clamp(38px,7vw,62px)}.hero p{max-width:60ch}}
 @media(max-width:580px){nav{gap:15px;height:68px;font-size:14px}nav .logo{font-size:19px}nav .guide{display:none}.hero{padding:38px 0}.hero p,body{font-size:16px}section{padding:42px 0}.row{margin-top:22px;font-size:15px}.btn{padding:13px 15px}small,figcaption,.eyebrow{font-size:12px}summary{font-size:17px}.screen{padding:3px;border-radius:6px}footer{gap:12px}}
 
+@media(min-width:951px){h1{font-size:min(3.82vw,53px);line-height:1.13}}

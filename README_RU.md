@@ -4,7 +4,7 @@
 
 **[Скачать для Windows x64 · 1.0.4 Beta 1](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.4-beta.1/TV-Link-Windows-x64.zip)** · [Все файлы выпуска](https://github.com/wh0ami-404/TV-Link/releases/tag/v1.0.4-beta.1)
 
-[English](README.md) · [Сообщить о совместимости](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml)
+[Сайт проекта](https://wh0ami-404.github.io/TV-Link/ru/) · [English](README.md) · [Сообщить о совместимости](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml)
 
 Я создал TV Link, чтобы обойти замедление YouTube в России. Приложение запускает проигрыватель YouTube и направляет его запросы через ваш прокси с поддержкой HTTP CONNECT на телефоне или ПК. Другие приложения телевизора работают как обычно. Телевизор и выбранное устройство должны быть в одной домашней сети. В режиме «Телефон» после установки компьютер можно выключить.
 
