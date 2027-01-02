@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520">
+<defs>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#20201f"/></pattern>
+<pattern id="vent" width="8" height="9" patternUnits="userSpaceOnUse"><path d="M1 0v9" stroke="#1b1b19" stroke-width="4"/></pattern>
+<pattern id="shade" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1M0 6L6 0M5 7L7 5" stroke="#1c1b19" stroke-width="1.4"/></pattern>
+<g id="knob" stroke="#191a18" stroke-width="3">
+<circle r="33" fill="#191a18"/><circle cy="-3" r="29" fill="#f3ead4"/>
+<circle cy="-3" r="24" stroke-dasharray="1 5" stroke-width="4" fill="none"/>
+<circle cy="-3" r="19" fill="#282927"/><path d="M-3-21H3V15H-3Z" fill="#faf2dd" stroke-width="1.5"/>
+</g></defs>
+<g stroke="#191a18" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none">
+<ellipse cx="342" cy="477" rx="295" ry="17" stroke="none" fill="url(#dots)"/>
+<path d="M167 437l-15 38h-32l9-38M484 437l15 38h32l-9-38" fill="#191a18"/>
+<path d="M153 446l-9 22h-16l5-22M497 446l9 22h16l-5-22" fill="#f3ead4" stroke="none"/>
+<path d="M145 27L320 118 441 11" stroke-width="5"/><path d="M221 66L320 118 384 62" stroke-width="9"/>
+<circle cx="145" cy="27" r="7" fill="#ff5829"/><circle cx="441" cy="11" r="7" fill="#ff5829"/>
+<path d="M274 119q32-58 91 0" fill="#191a18"/><path d="M288 110q18-19 38-9" stroke="#f3ead4" stroke-width="3"/>
+<path d="M58 120L111 95Q118 92 147 92H590Q631 92 631 131V390Q631 419 609 428L570 447Z" fill="#b9b29f"/>
+<path d="M580 128l44-21v301l-56 33" fill="url(#shade)" stroke="none"/>
+<path d="M587 141l43-20M600 158v121m10-125v121m10-125v121" stroke-width="5"/>
+<rect x="41" y="111" width="551" height="340" rx="32" fill="#1b1b19"/>
+<rect x="41" y="111" width="547" height="332" rx="31" fill="#f3ead4"/>
+<rect x="48" y="118" width="533" height="317" rx="25" stroke-width="2" stroke="#a29c8d"/>
+<rect x="60" y="133" width="419" height="276" rx="28" fill="#242522"/>
+<rect x="68" y="141" width="403" height="260" rx="24" stroke-width="2" stroke="#918b7c"/>
+<rect x="80" y="152" width="379" height="238" rx="19" fill="#111"/>
+<rect x="491" y="133" width="77" height="276" rx="16" stroke-width="3" fill="#d2cbb8"/>
+<use href="#knob" transform="translate(529 177) rotate(34)"/>
+<use href="#knob" transform="translate(529 252) rotate(-52)"/>
+<rect x="502" y="300" width="55" height="62" rx="3" stroke="none" fill="url(#vent)"/>
+<rect x="505" y="377" width="49" height="18" rx="4" fill="#191a18"/>
+<rect x="509" y="380" width="22" height="11" rx="2" fill="#ff572b" stroke="none"/>
+<path d="M72 424h108m184 0h101" stroke-width="2"/>
+<path d="M242 420h54m-54 4h54m-54 4h54" stroke-width="2"/>
+<path d="M49 32q0 32-27 34 27 1 27 34 1-33 27-34-26-2-27-34Z" fill="#ff5829" stroke-width="3"/>
+<path d="M553 23v39m-20-20h40m-33-13 26 26m-26 0 26-26" stroke-width="3"/>
+<path d="M649 324l21-13m-20 31 22 2m-23 15 15 12" stroke-width="5"/>
+</g></svg>
