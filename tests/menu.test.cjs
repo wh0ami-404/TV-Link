@@ -149,3 +149,12 @@ test("Remote arrows alone can fill a blank address and port", () => {
   next.key(13);
   assert.match(next.flags(), /10\.0\.1\.19:8080/);
 });
+
+test("Failed PC check points to the right panel without launching", () => {
+  const app = boot({ language: "ru", computer: "01000000201248763" }, false);
+  app.key(13);
+  assert.match(app.els.msg.textContent, /порт справа/);
+  assert.equal(app.flags(), undefined);
+  app.key(40);
+  assert.match(app.els.hint.textContent, /порт TV Link/);
+});

@@ -42,10 +42,10 @@ function draw() {
     "How should YouTube connect?",
   );
   el("hint").textContent = selected
-    ? t("Введите IP телефона в Wi-Fi и порт HTTP из приложения на телефоне.",
-        "Enter the phone’s Wi-Fi IP and HTTP port from its proxy app.")
-    : t("Введите IP и порт из правой части окна TV Link на компьютере.",
-        "Enter the IP and port shown on the right in TV Link on your PC.");
+    ? t("Откройте настройки VPN на телефоне. В Happ найдите «Текущий IP» и порт HTTP.",
+        "Open your phone’s VPN app. In Happ look for Current IP and HTTP port in Settings.")
+    : t("Введите IP и порт TV Link справа в окне на ПК. Порт Happ сюда не подходит.",
+        "Enter the IP and TV Link port on the right of the PC window. Do not use the Happ port.");
   el("home").style.display = edit ? "none" : "block";
   el("edit").style.display = edit ? "block" : "none";
   el("pc").className = selected ? "" : "focus";
@@ -55,7 +55,8 @@ function draw() {
   el("addr").textContent =
     parse(entries[1]) || t("Указать адрес телефона", "Set phone proxy address");
   el("msg").textContent = edit
-    ? ""
+    ? t("5 вводите как 005. Точки уже стоят." + (selected ? " При ошибке в Happ попробуйте порт SOCKS5 с поддержкой HTTP." : ""),
+        "Enter 5 as 005. Dots are automatic." + (selected ? " If HTTP fails, Happ’s SOCKS5 port may also accept HTTP." : ""))
     : selected
       ? t(
           "Подключите телефон к домашнему Wi-Fi и разрешите доступ к прокси по сети.",
@@ -150,8 +151,8 @@ function openSelected() {
         ? launch(url)
         : fail(
             t(
-              "Нет связи с ПК. Проверь адрес и локальный прокси.",
-              "Computer unreachable. Check the address and the relay.",
+              "Нет связи с ПК. Нажмите ↓ и сверьте IP и порт справа в окне TV Link на ПК.",
+              "PC unreachable. Press ↓ and check the IP and port on the right in TV Link on the PC.",
             ),
           );
     req.send();

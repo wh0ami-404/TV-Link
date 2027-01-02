@@ -87,11 +87,15 @@ partial class Tray:ApplicationContext {
   }
  }
  void Alert(string s){icon.ShowBalloonTip(4500,"TV Link",s,ToolTipIcon.Info);}
+ // A wildcard listener may also accept local IPv4 connections. This is not a VPN health check.
+ static bool ProxyListener(System.Net.IPEndPoint[] ports,int number){
+  return ports.Any(x=>x.Port==number && (x.Address.Equals(System.Net.IPAddress.Loopback)||x.Address.Equals(System.Net.IPAddress.Any)||x.Address.Equals(System.Net.IPAddress.IPv6Any)));
+ }
  void Tick(){
   try{
    var net=IPGlobalProperties.GetIPGlobalProperties();
    var ports=net.GetActiveTcpListeners();
-   bool available=ports.Any(x=>x.Port==upstream&&x.Address.ToString()=="127.0.0.1");
+   bool available=ProxyListener(ports,upstream);
    bool listening=ports.Any(x=>x.Port==port&&x.Address.ToString()==ip);
    bool home=NetworkInterface.GetAllNetworkInterfaces().Any(a=>a.OperationalStatus==OperationalStatus.Up&&a.GetIPProperties().UnicastAddresses.Any(u=>u.Address.ToString()==ip));
    if(child!=null&&child.HasExited){child.Dispose();child=null;}
@@ -108,10 +112,13 @@ partial class Tray:ApplicationContext {
    icon.Text="TV Link · "+state.Text;
   }catch(Exception e){state.Text=L("Ошибка запуска","Startup failed");icon.Icon=wait;icon.Text=e.Message.Substring(0,Math.Min(60,e.Message.Length));}
  }
+ bool configuring;
  void Configure(){
+  if(configuring)return;
+  configuring=true;
   timer.Stop();
   try{if(Setup()){Stop();LoadSettings();retry=DateTime.MinValue;Tick();}}
-  catch(Exception ex){Alert(ex.Message);}finally{timer.Start();}
+  catch(Exception ex){Alert(ex.Message);}finally{configuring=false;timer.Start();}
  }
  Tray(EventWaitHandle signal,bool auto){
   wake=signal;Find();
@@ -120,6 +127,8 @@ partial class Tray:ApplicationContext {
   menu.Items.AddRange(new ToolStripItem[]{state,vpn,screen,new ToolStripSeparator(),toggle});
   toggle.Click+=(s,e)=>{try{if(enabled)Stop();enabled=!enabled;retry=DateTime.MinValue;Tick();}catch(Exception ex){Alert(ex.Message);}};
   menu.Items.Add(L("Настроить подключение","Connection settings"),null,(s,e)=>Configure());
+  string guide=Path.Combine(root,"TV-Link-RU.html");
+  if(ru&&File.Exists(guide))menu.Items.Add("Инструкция и помощь",null,(s,e)=>{try{Process.Start(new ProcessStartInfo(guide){UseShellExecute=true});}catch(Exception ex){Alert(ex.Message);}});
   menu.Items.Add(L("Папка автозагрузки","Open startup folder"),null,(s,e)=>Process.Start("explorer.exe","shell:startup"));
   menu.Items.Add(new ToolStripSeparator());
   menu.Items.Add(L("Остановить и выйти","Stop and quit"),null,(s,e)=>{try{Stop();icon.Visible=false;ExitThread();}catch(Exception ex){Alert(ex.Message);}});
@@ -136,7 +145,12 @@ partial class Tray:ApplicationContext {
    try{
     try{LoadSettings();}catch{if(!Setup())return;LoadSettings();args=new[]{"--auto"};}
    }catch(Exception ex){MessageBox.Show(ex.Message,"TV Link");return;}
-   Application.Run(new Tray(signal,args.Contains("--auto")));
+   using(var tray=new Tray(signal,args.Contains("--auto"))){
+    try{Application.Run(tray);}finally{
+     tray.timer.Dispose();tray.icon.Visible=false;tray.icon.Dispose();tray.menu.Dispose();
+     tray.good.Dispose();tray.wait.Dispose();tray.off.Dispose();
+    }
+   }
   }
  }
 }

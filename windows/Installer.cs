@@ -14,7 +14,7 @@ partial class Tray {
  const string cliUrl="https://github.com/Apps2Samsung/Apps2Samsung/releases/download/v3.3.1/Apps2Samsung.Cli-v3.3.1-win-x64.zip";
  const string zipHash="286fc1fcd3c82a3f39a0cff90c5699818300add981bbc44b77e2d1a04289b351";
  const string exeHash="26f62f8e7022c8bc0ac826922c4e602e1f9a108e773e2a01466f80eebd4a01fd";
- const string widgetHash="334e5f5c9c819825874a5ea8df3c9c7b18237e73158feb7d589e62b045e3e26e";
+ const string widgetHash="460ff556c1cff80d54e88f4b31845906d757975b472e8527e9a31f7955b12aa2";
  static bool Matches(string path,string expected){
   if(!File.Exists(path))return false;
   using(var stream=File.OpenRead(path))using(var sha=SHA256.Create())
@@ -108,7 +108,7 @@ partial class Tray {
       await Task.Run(()=>RunInstaller(exe,"install \""+widget+"\" --samsung-cert --partner",a,b));
       if(!await Task.Run(()=>Present(exe,a,b)))throw new InvalidOperationException();
      }
-     note.Text=(exists?L("TV Link уже установлен. ","TV Link is already installed. "):L("Установка завершена. ","Installed. "))+L("На ТВ откройте TV Link Beta. Выберите «Телефон» (в старой версии «iPhone»). Для ПК вернитесь к настройкам и нажмите «Сохранить».","Open TV Link Beta on your TV. Select Phone (iPhone on older versions). For PC, return to setup and select Save.");
+     note.Text=(exists?L("TV Link уже установлен. ","TV Link is already installed. "):L("Установка завершена. ","Installed. "))+L("На ТВ откройте TV Link. Выберите «Телефон» (в старой версии «iPhone»). Для ПК вернитесь к настройкам и нажмите «Сохранить».","Open TV Link on your TV. Select Phone (iPhone on older versions). For PC, return to setup and select Save.");
      run.Visible=false;close.Text=L("Готово","Done");
     }catch(InvalidDataException){note.Text=L("Не удалось проверить файлы. Скачайте полный ZIP из релиза и распакуйте заново.","File check failed. Download and extract the full release ZIP again.");}
     catch(WebException){note.Text=L("Не удалось загрузить Apps2Samsung с GitHub. Проверьте интернет или установите TVLink.wgt вручную.","Cannot download Apps2Samsung. Check internet access or install TVLink.wgt manually.");}

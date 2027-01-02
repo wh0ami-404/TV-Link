@@ -11,6 +11,13 @@ using System.Collections.Generic;
 partial class Tray {
  static bool ru=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ru";
  static string L(string russian,string english){return ru?russian:english;}
+ static string RoutedAddress(string tvAddress){
+  if(!Private(tvAddress))return null;
+  try{using(var socket=new System.Net.Sockets.UdpClient(System.Net.Sockets.AddressFamily.InterNetwork)){
+   socket.Connect(System.Net.IPAddress.Parse(tvAddress),8001);
+   return ((System.Net.IPEndPoint)socket.Client.LocalEndPoint).Address.ToString();
+  }}catch(System.Net.Sockets.SocketException){return null;}
+ }
  static string Pair(string pc,string tvIP) {
   string runtime=Runtime();
   if(runtime==null)throw new Exception(L("Распакуйте архив целиком или установите Node.js.","Extract the entire archive or install Node.js."));
@@ -113,7 +120,7 @@ partial class Tray {
    local.BorderStyle=BorderStyle.None;proxy.BorderStyle=BorderStyle.None;
    var auto=new CheckBox{Left=35,Top=357,Width=470,Height=28,TabIndex=5,Text=L("Узнавать Samsung при смене IP телевизора","Recognize this Samsung when its IP changes"),Checked=old==null||String.IsNullOrEmpty(old.tv)||old.fingerprint!=null};
    advanced.Add(auto);
-   advanced.Add(Caption(f,L("Выберите сеть, к которой подключён телевизор.","Use the network shared with the TV."),33,181,469,31,9.5f,muted));
+   advanced.Add(Caption(f,L("Выберите домашний IP компьютера, не адрес VPN.","Choose the PC home address, not the VPN adapter."),33,181,469,31,9.5f,muted));
    advanced.Add(Caption(f,L("Этот порт вводят на ТВ. Меняйте его, только если он занят.","Enter this port on the TV. Change it only if it is busy."),33,296,224,59,9.5f,muted));
    advanced.Add(Caption(f,L("Из настроек Happ или другого прокси. На ТВ не вводится.","From Happ or another proxy app. Do not enter this on the TV."),270,296,223,59,9.5f,muted));
    bool expanded=false,manualPC=false;
@@ -133,6 +140,8 @@ partial class Tray {
     if(manualPC)return;
     if(addresses.Length>1)pc.SelectedIndex=Array.IndexOf(addresses,old==null?"":old.pc);
     if(!Private(input))return;
+    string route=RoutedAddress(input);
+    if(route!=input&&addresses.Contains(route)){pc.SelectedItem=route;return;}
     var prefix=input.Substring(0,input.LastIndexOf('.')+1);
     var matches=addresses.Where(x=>x.StartsWith(prefix)&&x!=input).ToArray();
     if(matches.Length==1)pc.SelectedItem=matches[0];
@@ -141,11 +150,11 @@ partial class Tray {
    EventHandler refresh=(s,e)=>{
     pcInfo.Text=Private(pc.Text)?pc.Text:Private(target.Text.Trim())?L("Выберите ПК в настройках сети","Choose the PC in network settings"):L("Сначала укажите IP телевизора","Enter the TV address first");
     bool ready=Private(pc.Text)&&Private(target.Text.Trim())&&target.Text.Trim()!=pc.Text;
-    summary.Text=addresses.Length==0?L("Подключите ПК к сети и откройте окно заново.","Connect to your LAN and reopen setup."):!ready?L("Укажите IP телевизора. Если адрес ПК не выбран, откройте настройки сети.","Enter the TV IP. If needed, choose the PC in network settings."):L("Для ПК выберите «Компьютер» в TV Link, нажмите ↓ и введите","For PC playback, select Computer in TV Link, press ↓ and enter");
+    summary.Text=addresses.Length==0?L("Подключите ПК к сети и откройте окно заново.","Connect to your LAN and reopen setup."):!ready?L("Укажите IP телевизора. Если адрес ПК не выбран, откройте настройки сети.","Enter the TV IP. If needed, choose the PC in network settings."):L("На ТВ выберите «Компьютер» → ↓. Введите IP и порт TV Link","On TV choose Computer → ↓. Enter the IP and TV Link port");
     endpoint.Text=!ready?"":"IP    "+String.Join(".",pc.Text.Split('.').Select(x=>x.PadLeft(3,'0')))+"\n"+L("Порт  ","Port  ")+local.Value.ToString("00000");
-    bool found=IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x=>x.Port==proxy.Value&&x.Address.ToString()=="127.0.0.1");
-    status.ForeColor=found?Color.FromArgb(0,108,76):Color.FromArgb(148,78,3);
-    status.Text=found?L("●  Порт прокси на ПК доступен","●  Local proxy port is open"):L("●  Для установки прокси на ПК не нужен","●  Install without a PC proxy");
+    bool found=ProxyListener(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners(),(int)proxy.Value);
+    status.ForeColor=found?Color.FromArgb(0,108,76):muted;
+    status.Text=found?L("●  Порт прокси на ПК доступен","●  Local proxy port is open"):L("Установка доступна. Для просмотра через ПК включите прокси.","Ready to install. Start the proxy for PC playback.");
    };
    var poll=new System.Windows.Forms.Timer{Interval=3000};
    poll.Tick+=refresh;poll.Start();f.FormClosed+=(s,e)=>poll.Dispose();
@@ -158,6 +167,12 @@ partial class Tray {
     string a=pc.Text,b=target.Text.Trim();
     if(Private(b)&&!Private(a)){page(true);MessageBox.Show(f,L("Выберите домашнюю сеть ПК.","Select the computer's home network."));return;}
     if(!Private(b)||a==b){page(false);MessageBox.Show(f,L("Введите IP телевизора. Он отличается от IP компьютера.","Enter the TV address, which differs from the PC address.")+"\n\n"+guide.Text);target.Focus();return;}
+    string route=RoutedAddress(b);
+    if(route!=b&&route!=a&&addresses.Contains(route)){
+     pc.SelectedItem=route;manualPC=false;
+     MessageBox.Show(f,L("Для связи с ТВ Windows выбрала другой адрес. В поле Host PC IP на ТВ введите ","Windows uses another address for this TV. Set Host PC IP on the TV to ")+route+L(" и перезапустите ТВ."," and restart the TV."),"TV Link");
+     a=route;
+    }
     Installation(f,a,b);
    };
    f.Controls.AddRange(new Control[]{guide,auto,ok,cancel,install});

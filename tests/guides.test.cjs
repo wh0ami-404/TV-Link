@@ -21,3 +21,13 @@ test("Offline guide only formats user input, with no preset address", () => {
   for (const address of ["", "10.1", "10.1.1.256", "127.0.0.1"])
     assert.doesNotMatch(env.formatTV(address, "4567"), / : /);
 });
+
+test("One local guide, working anchors, support and Host PC IP labels", () => {
+  const page = read("TV-Link-RU.html");
+  for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes('id="' + id + '"'), id);
+  assert.match(page, /Host PC IP.*Адрес этого компьютера/);
+  assert.match(page, /wh0ami-404\/TV-Link\/issues\/new/);
+  assert.doesNotMatch(page, /мастер/iu);
+  assert.match(read("windows/START.txt"), /TV-Link-RU.html/);
+  assert.match(read("tv/config.xml"), /<name>TV Link<\/name>/);
+});
