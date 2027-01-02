@@ -1,10 +1,12 @@
 # TV Link for Samsung Tizen
 
+**Watch YouTube on your Samsung TV through the VPN on your phone or Windows PC. No VPN app is needed on the TV.**
+
 **[Download for Windows x64 · 1.0.4 Beta 1](https://github.com/wh0ami-404/TV-Link/releases/download/v1.0.4-beta.1/TV-Link-Windows-x64.zip)** · [All release files](https://github.com/wh0ami-404/TV-Link/releases/tag/v1.0.4-beta.1)
 
 [Русский](README_RU.md) · [Report compatibility](https://github.com/wh0ami-404/TV-Link/issues/new?template=compatibility.yml)
 
-Watch YouTube on your TV through a phone or Windows PC. You need your own HTTP CONNECT proxy on your home network. In phone mode you can switch off the computer after installation.
+I built TV Link to get around YouTube throttling in Russia. TV Link launches the YouTube player with an HTTP CONNECT proxy you run on your phone or PC. Only that player uses the proxy. The TV and your chosen device must share a home network. In phone mode you can turn off the PC after setup.
 
 ## Start here
 
